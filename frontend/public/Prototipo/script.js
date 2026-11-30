@@ -629,6 +629,7 @@ function showToast(text) {
         }, 3200);
 
 }
+<<<<<<< HEAD:frontend/public/Prototipo/script.js
 
 
 /* =========================================================
@@ -656,3 +657,5 @@ function initThemeToggle() {
     });
     refreshAccessibility();
 }
+=======
+>>>>>>> d303ffcf635aca106e4b5e3dd103ac8b909e8c72:Prototipo/script.js
