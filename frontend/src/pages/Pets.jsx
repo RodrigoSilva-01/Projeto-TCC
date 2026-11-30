@@ -3,10 +3,9 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { useAuth } from "../contexts/AuthContext";
-import {
-  buscarPetsUsuario,
-  cadastrarPet,
-} from "../services/petService";
+import { buscarPetsUsuario, cadastrarPet} from "../services/petService";
+
+import {ArrowRight} from "lucide-react"
 
 export default function Pets() {
   const { usuario, carregando } = useAuth();
@@ -157,11 +156,11 @@ export default function Pets() {
   }
 
   return (
-    <main className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
+    <main className="mx-auto max-w-7xl space-y-6 bg-[#fcf7fc] p-4 sm:p-6 lg:p-8">
       {/* Cabeçalho */}
       <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-[#705570] sm:text-3xl">
             Meus Pets
           </h1>
 
@@ -174,8 +173,7 @@ export default function Pets() {
           <button
             type="button"
             onClick={abrirFormulario}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#1B3347] px-5 py-3 font-medium text-white transition hover:bg-[#29485f] focus:outline-none focus:ring-2 focus:ring-[#1B3347] focus:ring-offset-2"
-          >
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#984aa1] px-5 py-3 font-medium text-white transition hover:bg-[#8d4b8d] focus:outline-none focus:ring-2 focus:ring-[#947091] focus:ring-offset-2">
             <span className="text-xl leading-none">+</span>
             Cadastrar novo pet
           </button>
@@ -204,10 +202,10 @@ export default function Pets() {
 
       {/* Formulário de cadastro */}
       {mostrarFormulario && (
-        <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+        <section className="rounded-xl border border-[#E8DDE8] bg-white p-5 shadow-sm sm:p-6">
           <div className="mb-6 flex items-start justify-between gap-4">
             <div>
-              <h2 className="text-xl font-bold text-gray-900">
+              <h2 className="text-xl font-bold text-[#964a9e]">
                 Cadastrar novo pet
               </h2>
 
@@ -221,8 +219,7 @@ export default function Pets() {
               onClick={cancelarCadastro}
               disabled={salvando}
               aria-label="Fechar formulário"
-              className="rounded-lg px-3 py-1 text-2xl text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 disabled:opacity-50"
-            >
+              className="rounded-lg px-3 py-1 text-2xl text-[#947091] transition hover:bg-[#F5EFF5] hover:text-[#705570] disabled:opacity-50">
               ×
             </button>
           </div>
@@ -236,7 +233,7 @@ export default function Pets() {
               <div>
                 <label
                   htmlFor="nome"
-                  className="mb-1.5 block text-sm font-medium text-gray-700"
+                  className="mb-1.5 block text-sm font-medium text-[#705570]"
                 >
                   Nome *
                 </label>
@@ -258,7 +255,7 @@ export default function Pets() {
               <div>
                 <label
                   htmlFor="idade"
-                  className="mb-1.5 block text-sm font-medium text-gray-700"
+                  className="mb-1.5 block text-sm font-medium text-[#705570]"
                 >
                   Idade (anos)
                 </label>
@@ -281,7 +278,7 @@ export default function Pets() {
               <div>
                 <label
                   htmlFor="raca"
-                  className="mb-1.5 block text-sm font-medium text-gray-700"
+                  className="mb-1.5 block text-sm font-medium text-[#705570]"
                 >
                   Raça
                 </label>
@@ -302,7 +299,7 @@ export default function Pets() {
               <div>
                 <label
                   htmlFor="peso"
-                  className="mb-1.5 block text-sm font-medium text-gray-700"
+                  className="mb-1.5 block text-sm font-medium text-[#705570]"
                 >
                   Peso (kg)
                 </label>
@@ -325,7 +322,7 @@ export default function Pets() {
               <div>
                 <label
                   htmlFor="porte"
-                  className="mb-1.5 block text-sm font-medium text-gray-700"
+                  className="mb-1.5 block text-sm font-medium text-[#705570]"
                 >
                   Porte
                 </label>
@@ -348,7 +345,7 @@ export default function Pets() {
               <div>
                 <label
                   htmlFor="sexo"
-                  className="mb-1.5 block text-sm font-medium text-gray-700"
+                  className="mb-1.5 block text-sm font-medium text-[#705570]"
                 >
                   Sexo
                 </label>
@@ -368,13 +365,13 @@ export default function Pets() {
             </div>
 
             {/* Castrado */}
-            <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-gray-200 p-4 transition hover:bg-gray-50">
+            <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-[#E8DDE8] p-4 transition hover:bg-[#F5EFF5]">
               <input
                 name="castrado"
                 type="checkbox"
                 checked={formulario.castrado}
                 onChange={handleChange}
-                className="h-4 w-4 rounded border-gray-300 accent-[#1B3347]"
+                className="h-4 w-4 rounded border-gray-300 accent-[#947091]"
               />
 
               <span className="text-sm font-medium text-gray-700">
@@ -386,7 +383,7 @@ export default function Pets() {
             <div>
               <label
                 htmlFor="descricao"
-                className="mb-1.5 block text-sm font-medium text-gray-700"
+                className="mb-1.5 block text-sm font-medium text-[#705570]"
               >
                 Descrição ou observações
               </label>
@@ -419,7 +416,7 @@ export default function Pets() {
                 type="button"
                 onClick={cancelarCadastro}
                 disabled={salvando}
-                className="rounded-lg border border-gray-300 px-5 py-2.5 font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-lg border border-[#C9B4CA] px-5 py-2.5 font-medium text-[#705570] transition hover:bg-[#F5EFF5] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Cancelar
               </button>
@@ -427,7 +424,7 @@ export default function Pets() {
               <button
                 type="submit"
                 disabled={salvando}
-                className="rounded-lg bg-[#1B3347] px-5 py-2.5 font-medium text-white transition hover:bg-[#29485f] disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-lg bg-[#4ca5e6] px-5 py-2.5 font-medium text-white transition hover:bg-[#4090c9] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {salvando
                   ? "Cadastrando..."
@@ -442,11 +439,11 @@ export default function Pets() {
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-xl font-bold text-gray-900">
+            <h2 className="text-xl font-bold text-[#7a487a]">
               Seus companheiros
             </h2>
 
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-sm text-[#b36dad]">
               {pets.length === 1
                 ? "1 pet cadastrado"
                 : `${pets.length} pets cadastrados`}
@@ -456,7 +453,7 @@ export default function Pets() {
 
         {/* Carregamento */}
         {carregandoPets && (
-          <div className="rounded-xl border border-gray-200 bg-white p-8 text-center">
+          <div className="rounded-xl border border-[#E8DDE8] bg-white p-8 text-center">
             <p className="text-gray-500">
               Carregando seus pets...
             </p>
@@ -478,13 +475,13 @@ export default function Pets() {
           !erroPets &&
           pets.length === 0 && (
             <div className="rounded-xl border border-dashed border-gray-300 bg-white px-5 py-12 text-center">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gray-100 text-3xl">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#EFF6FB] text-3xl">
                 🐾
               </div>
 
-              <h3 className="text-lg font-semibold text-gray-900">
-                Você ainda não cadastrou nenhum pet
-              </h3>
+            <h3 className="text-lg font-semibold text-[#835d83]">
+              Você ainda não cadastrou nenhum pet
+            </h3>
 
               <p className="mx-auto mt-2 max-w-md text-sm text-gray-500">
                 Cadastre seu primeiro companheiro para manter
@@ -495,7 +492,7 @@ export default function Pets() {
                 <button
                   type="button"
                   onClick={abrirFormulario}
-                  className="mt-5 rounded-lg bg-[#1B3347] px-5 py-2.5 font-medium text-white transition hover:bg-[#29485f]"
+                className="mt-5 rounded-lg bg-[#a5539e] px-5 py-2.5 font-medium text-white transition hover:bg-[#705570]"
                 >
                   Cadastrar meu primeiro pet
                 </button>
@@ -511,26 +508,26 @@ export default function Pets() {
               {pets.map((pet) => (
                 <article
                   key={pet.id}
-                  className="flex flex-col rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                  className="flex flex-col rounded-xl border border-[#E8DDE8] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
                 >
                   <div className="flex items-start gap-3">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-2xl">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FB] text-2xl">
                       🐾
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <h3 className="break-words text-lg font-bold text-gray-900">
+                      <h3 className="wrap-break-word text-lg font-bold text-[#835d83]">
                         {pet.nome}
                       </h3>
 
-                      <p className="mt-1 text-sm text-gray-500">
+                      <p className="mt-1 text-sm text-[#b36dad]">
                         {pet.raca || "Raça não informada"}
                       </p>
                     </div>
                   </div>
 
                   <div className="my-4 grid grid-cols-2 gap-3">
-                    <div className="rounded-lg bg-gray-50 p-3">
+                    <div className="rounded-lg bg-[#FAF7FA] p-3">
                       <p className="text-xs text-gray-500">
                         Idade
                       </p>
@@ -542,7 +539,7 @@ export default function Pets() {
                       </p>
                     </div>
 
-                    <div className="rounded-lg bg-gray-50 p-3">
+                    <div className="rounded-lg bg-[#FAF7FA] p-3">
                       <p className="text-xs text-gray-500">
                         Peso
                       </p>
@@ -554,7 +551,7 @@ export default function Pets() {
                       </p>
                     </div>
 
-                    <div className="rounded-lg bg-gray-50 p-3">
+                    <div className="rounded-lg bg-[#FAF7FA] p-3">
                       <p className="text-xs text-gray-500">
                         Porte
                       </p>
@@ -564,7 +561,7 @@ export default function Pets() {
                       </p>
                     </div>
 
-                    <div className="rounded-lg bg-gray-50 p-3">
+                    <div className="rounded-lg bg-[#FAF7FA] p-3">
                       <p className="text-xs text-gray-500">
                         Sexo
                       </p>
@@ -591,10 +588,12 @@ export default function Pets() {
                   <div className="mt-auto border-t border-gray-100 pt-4">
                     <Link
                       to={`/pets/${pet.id}`}
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#1B3347] px-4 py-2.5 text-sm font-medium text-[#1B3347] transition hover:bg-[#1B3347] hover:text-white"
-                    >
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#947091] px-4 py-2.5 text-sm font-medium text-[#705570] transition hover:bg-[#984aa1] hover:text-white">
                       Ver detalhes
-                      <span aria-hidden="true">→</span>
+                      <ArrowRight
+                        size={16}
+                        className="transition group-hover:translate-x-1"
+                      />
                     </Link>
                   </div>
                 </article>

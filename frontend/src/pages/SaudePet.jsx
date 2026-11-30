@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import {ArrowLeft} from "lucide-react";
 
 import {
     buscarSaudePet,
@@ -14,7 +15,7 @@ import {
     excluirDocumentoPet,
 } from "../services/documentosPetService";
 
-const COR_PRINCIPAL = "#1B3347";
+const COR_PRINCIPAL = "#947091";
 const TAMANHO_MAXIMO = 10 * 1024 * 1024;
 
 const TIPOS_DOCUMENTOS = [
@@ -68,16 +69,16 @@ function criarFormularioInicial() {
 
 function CampoBooleano({ id, nome, titulo, descricao, valor, onChange }) {
     return (
-        <div className="rounded-xl border border-gray-200 bg-white p-4 transition hover:border-gray-300">
+        <div className="rounded-xl border border-[#E8DDE8] bg-white p-4 transition hover:border-[#5CA2D5]">
             <label
                 htmlFor={id}
-                className="block font-semibold text-gray-800"
+                className="block font-semibold text-[#705570]"
             >
                 {titulo}
             </label>
 
             {descricao && (
-                <p className="mt-1 text-sm leading-5 text-gray-500">
+                <p className="mt-1 text-sm leading-5 text-[#514653]">
                     {descricao}
                 </p>
             )}
@@ -87,7 +88,7 @@ function CampoBooleano({ id, nome, titulo, descricao, valor, onChange }) {
                 name={nome}
                 value={valor === null ? "" : String(valor)}
                 onChange={onChange}
-                className="mt-3 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-800 outline-none transition focus:border-[#1B3347] focus:ring-2 focus:ring-[#1B3347]/15"
+                className="mt-3 w-full rounded-lg border border-[#E8DDE8] bg-white px-3 py-2.5 text-sm text-[#514653] outline-none transition focus:border-[#5CA2D5] focus:ring-2 focus:ring-[#5CA2D5]/20"
             >
                 <option value="">Não informado</option>
                 <option value="true">Sim</option>
@@ -111,38 +112,39 @@ function SecaoDocumentos({
     );
 
     return (
-        <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+        <section className="rounded-2xl border border-[#E8DDE8] bg-white p-5 shadow-sm sm:p-6">
             <div className="flex items-start gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-xl">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F5EFF5] text-xl">
                     {documentoTipo.icone}
                 </div>
 
                 <div className="min-w-0 flex-1">
-                    <h3 className="font-semibold text-gray-900">
+                    <h3 className="font-semibold text-[#705570]">
                         {documentoTipo.titulo}
                     </h3>
 
-                    <p className="mt-1 text-sm leading-5 text-gray-500">
+                    <p className="mt-1 text-sm leading-5 text-[#514653]">
                         {documentoTipo.descricao}
                     </p>
                 </div>
             </div>
 
             <label
-                className={`mt-5 flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 p-5 text-center transition ${desabilitado
-                        ? "cursor-not-allowed bg-gray-50 opacity-60"
-                        : "cursor-pointer hover:border-[#1B3347] hover:bg-gray-50"
-                    }`}
+                className={`mt-5 flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#E8DDE8] p-5 text-center transition ${
+    desabilitado
+        ? "cursor-not-allowed bg-gray-50 opacity-60"
+        : "cursor-pointer hover:border-[#5CA2D5] hover:bg-[#EFF6FB]"
+}`}
             >
-                <span className="text-sm font-semibold text-[#1B3347]">
+                <span className="text-sm font-semibold text-[#5CA2D5]">
                     {enviando ? "Enviando arquivo..." : "Selecionar arquivo"}
                 </span>
 
-                <span className="mt-1 text-xs leading-5 text-gray-500">
+                <span className="mt-1 text-xs leading-5 text-[#514653]">
                     PDF, JPG, PNG ou WebP
                 </span>
 
-                <span className="text-xs text-gray-500">
+                <span className="text-xs text-[#514653]">
                     Tamanho máximo: 10 MB
                 </span>
 
@@ -165,17 +167,17 @@ function SecaoDocumentos({
 
             <div className="mt-5">
                 <div className="mb-3 flex items-center justify-between gap-2">
-                    <h4 className="text-sm font-semibold text-gray-800">
+                    <h4 className="text-sm font-semibold text-[#705570]">
                         Arquivos enviados
                     </h4>
 
-                    <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600">
+                    <span className="rounded-full bg-[#F5EFF5] px-2.5 py-1 text-xs font-medium text-[#705570]">
                         {arquivos.length}
                     </span>
                 </div>
 
                 {arquivos.length === 0 ? (
-                    <div className="rounded-lg bg-gray-50 px-4 py-5 text-center">
+                    <div className="rounded-lg bg-[#FAF7FA] px-4 py-5 text-center">
                         <p className="text-sm text-gray-500">
                             Nenhum documento enviado ainda.
                         </p>
@@ -185,15 +187,15 @@ function SecaoDocumentos({
                         {arquivos.map((documento) => (
                             <div
                                 key={documento.id}
-                                className="flex flex-col gap-3 rounded-xl border border-gray-200 p-3 sm:flex-row sm:items-center sm:justify-between"
+                                className="flex flex-col gap-3 rounded-xl border border-[#E8DDE8] p-3 sm:flex-row sm:items-center sm:justify-between"
                             >
                                 <div className="flex min-w-0 items-center gap-3">
-                                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-lg">
+                                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#F5EFF5] text-lg">
                                         📎
                                     </div>
 
                                     <div className="min-w-0">
-                                        <p className="break-words text-sm font-medium text-gray-800">
+                                        <p className="wrap-break-word text-sm font-medium text-[#514653]">
                                             {documento.nome_arquivo}
                                         </p>
 
@@ -215,7 +217,7 @@ function SecaoDocumentos({
                                             onVisualizar(documento)
                                         }
                                         disabled={desabilitado}
-                                        className="rounded-lg px-3 py-2 text-sm font-medium text-[#1B3347] transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
+                                        className="rounded-lg px-3 py-2 text-sm font-medium text-[#5CA2D5] transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
                                     >
                                         Visualizar
                                     </button>
@@ -506,15 +508,15 @@ export default function SaudePet() {
 
     if (carregando) {
         return (
-            <main className="flex min-h-screen items-center justify-center bg-gray-50 p-6">
+            <main className="flex min-h-screen items-center justify-center bg-[#FAF7FA] p-6">
                 <div className="text-center">
                     <div
-                        className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-[#1B3347]"
+                        className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-[#E8DDE8] border-t-[#947091]"
                         role="status"
                         aria-label="Carregando"
                     />
 
-                    <p className="mt-4 text-sm text-gray-600">
+                    <p className="mt-4 text-sm text-[#514653]">
                         Carregando informações de saúde...
                     </p>
                 </div>
@@ -525,17 +527,15 @@ export default function SaudePet() {
     const ocupado = salvando || Boolean(tipoEnviando);
 
     return (
-        <main className="min-h-screen bg-gray-50 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="min-h-screen bg-[#FAF7FA] px-4 py-6 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-4xl">
                 <Link
                     to={`/pets/${id}`}
-                    className="inline-flex items-center gap-2 text-sm font-medium text-[#1B3347] transition hover:underline"
-                >
-                    <span aria-hidden="true">←</span>
-                    Voltar para o pet
+                    className="inline-flex items-center gap-2 text-sm font-semibold text-[#58ace7] transition hover:text-[#2f86c4]">
+                    <ArrowLeft size={17} />  Voltar para pet
                 </Link>
 
-                <header className="mt-5 rounded-2xl bg-[#1B3347] p-6 text-white shadow-sm sm:p-8">
+                <header className="mt-5 rounded-2xl bg-[#a86ca3] p-6 text-white shadow-sm sm:p-8">
                     <div className="flex items-start gap-4">
                         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/10 text-2xl">
                             🩺
@@ -676,13 +676,13 @@ export default function SaudePet() {
                         />
                     </section>
 
-                    <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+                    <section className="rounded-2xl border border-[#E8DDE8] bg-white p-5 shadow-sm sm:p-6">
                         <div className="mb-5">
                             <h2 className="text-lg font-bold text-gray-900">
                                 Medicação
                             </h2>
 
-                            <p className="mt-1 text-sm leading-5 text-gray-500">
+                            <p className="mt-1 text-sm leading-5 text-[#514653]">
                                 Registre se o pet utiliza medicamentos e
                                 forneça as orientações necessárias.
                             </p>
@@ -724,10 +724,10 @@ export default function SaudePet() {
                         )}
                     </section>
 
-                    <div className="flex flex-col-reverse gap-3 border-t border-gray-200 pt-5 sm:flex-row sm:justify-end">
+                    <div className="flex flex-col-reverse gap-3 border-t border-[#E8DDE8] pt-5 sm:flex-row sm:justify-end">
                         <Link
                             to={`/pets/${id}`}
-                            className="inline-flex items-center justify-center rounded-xl border border-gray-300 bg-white px-5 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-100"
+                            className="inline-flex items-center justify-center rounded-xl border border-[#E8DDE8] bg-white px-5 py-3 text-sm font-semibold text-[#946394] transition hover:bg-[#F5EFF5]"
                         >
                             Cancelar
                         </Link>
@@ -735,7 +735,7 @@ export default function SaudePet() {
                         <button
                             type="submit"
                             disabled={ocupado}
-                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1B3347] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#27465e] disabled:cursor-not-allowed disabled:opacity-60"
+                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#347fe0] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#3788c2] disabled:cursor-not-allowed disabled:opacity-60"
                         >
                             {salvando && (
                                 <span

@@ -1,4 +1,16 @@
+/* =========================================================
+   CASA 104
+   SCRIPT.JS
+   ========================================================= */
+
+
+/* =========================================================
+   INICIALIZAÇÃO
+   ========================================================= */
+
 document.addEventListener("DOMContentLoaded", () => {
+
+    initThemeToggle();
 
     initMobileMenu();
 
@@ -15,7 +27,9 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 
-// MENU MOBILE 
+/* =========================================================
+   MENU MOBILE
+   ========================================================= */
 
 function initMobileMenu() {
 
@@ -137,7 +151,9 @@ function initMobileMenu() {
 }
 
 
-// NAVEGAÇÃO SUAVE
+/* =========================================================
+   NAVEGAÇÃO SUAVE
+   ========================================================= */
 
 function initSmoothNavigation() {
 
@@ -208,7 +224,9 @@ function initSmoothNavigation() {
 }
 
 
-// MENU ATIVO CONFORME O SCROLL
+/* =========================================================
+   MENU ATIVO CONFORME O SCROLL
+   ========================================================= */
 
 function initScrollSpy() {
 
@@ -355,7 +373,8 @@ function initRevealAnimations() {
             },
 
             {
-                threshold: 0.12
+                threshold: 0.10,
+                rootMargin: "0px 0px -15px 0px"
             }
 
         );
@@ -558,6 +577,11 @@ function initContactForm() {
 
 }
 
+
+/* =========================================================
+   VALIDAÇÃO DE E-MAIL
+   ========================================================= */
+
 function validateEmail(email) {
 
     const regex =
@@ -569,7 +593,12 @@ function validateEmail(email) {
 }
 
 
+/* =========================================================
+   TOAST
+   ========================================================= */
+
 let toastTimer = null;
+
 
 function showToast(text) {
 
@@ -599,4 +628,31 @@ function showToast(text) {
 
         }, 3200);
 
+}
+
+
+/* =========================================================
+   MODO NOTURNO - PREFERENCIA PERSISTENTE
+   ========================================================= */
+function initThemeToggle() {
+    const button = document.getElementById('themeToggle');
+    if (!button) return;
+    const root = document.documentElement;
+
+    function refreshAccessibility() {
+        const isDark = root.getAttribute('data-theme') === 'dark';
+        const label = isDark ? 'Ativar modo claro' : 'Ativar modo noturno';
+        button.setAttribute('aria-label', label);
+        button.setAttribute('title', label);
+        button.setAttribute('aria-pressed', String(isDark));
+    }
+
+    button.addEventListener('click', () => {
+        const nextTheme = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', nextTheme);
+        try { localStorage.setItem('casa104-theme', nextTheme); }
+        catch (e) { /* Modo de navegacao restrita: o toggle ainda funciona. */ }
+        refreshAccessibility();
+    });
+    refreshAccessibility();
 }

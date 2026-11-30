@@ -1,12 +1,17 @@
+
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { useAuth } from "../contexts/AuthContext";
+import { PawPrint, ShieldCheck, UserPlus } from "lucide-react";
 
-import { cadastrarUsuario, vincularUsuarioEmpresaPorSlug } from "../services/authService";
+import { useAuth } from "../contexts/AuthContext";
+import {
+    cadastrarUsuario,
+    vincularUsuarioEmpresaPorSlug,
+} from "../services/authService";
 
 function AuthCard({ children }) {
     return (
-        <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
+        <div className="w-full max-w-md rounded-3xl border border-[#E8DDE8] bg-white p-7 shadow-xl shadow-[#705570]/10 sm:p-9">
             {children}
         </div>
     );
@@ -22,11 +27,10 @@ function AuthInput({
     required = false,
 }) {
     return (
-        <div className="flex flex-col gap-1.5">
-
+        <div className="flex flex-col gap-2">
             <label
                 htmlFor={name}
-                className="text-sm font-medium text-gray-700"
+                className="text-sm font-semibold text-[#705570]"
             >
                 {label}
             </label>
@@ -39,9 +43,8 @@ function AuthInput({
                 onChange={onChange}
                 placeholder={placeholder}
                 required={required}
-                className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="w-full rounded-xl border border-[#E8DDE8] bg-[#FAF7FA] px-4 py-3 text-sm text-[#514653] outline-none transition duration-200 placeholder:text-gray-400 hover:border-[#D6C5D6] focus:border-[#5CA2D5] focus:bg-white focus:ring-4 focus:ring-[#5CA2D5]/10"
             />
-
         </div>
     );
 }
@@ -54,7 +57,7 @@ function AuthButton({
         <button
             type="submit"
             disabled={disabled}
-            className="mt-2 w-full rounded-lg bg-blue-600 px-4 py-2.5 font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#5CA2D5] px-4 py-3.5 font-semibold text-white shadow-md shadow-[#5CA2D5]/20 transition duration-200 hover:-translate-y-0.5 hover:bg-[#4389BC] hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
         >
             {children}
         </button>
@@ -62,7 +65,6 @@ function AuthButton({
 }
 
 export default function Cadastro() {
-
     const [nome, setNome] = useState("");
     const [telefone, setTelefone] = useState("");
     const [email, setEmail] = useState("");
@@ -73,11 +75,10 @@ export default function Cadastro() {
 
     const { slug } = useParams();
     const navigate = useNavigate();
+
     const { atualizarVinculosEmpresa } = useAuth();
 
-
     async function handleSubmit(event) {
-
         event.preventDefault();
 
         setErro("");
@@ -85,7 +86,13 @@ export default function Cadastro() {
         try {
             setCarregando(true);
 
-            await cadastrarUsuario({ nome, telefone, email, senha, slug });
+            const data = await cadastrarUsuario({
+                nome,
+                telefone,
+                email,
+                senha,
+                slug,
+            });
 
             if (data.session && slug) {
                 await vincularUsuarioEmpresaPorSlug(slug);
@@ -102,6 +109,7 @@ export default function Cadastro() {
 
                 return;
             }
+
             alert("Cadastro realizado com sucesso!");
 
         } catch (error) {
@@ -109,96 +117,205 @@ export default function Cadastro() {
 
         } finally {
             setCarregando(false);
-
         }
     }
 
     return (
-        <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+        <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#FAF7FA] px-4 py-10 sm:px-6">
 
-            <AuthCard>
+            {/* Elementos decorativos do fundo */}
+            <div className="pointer-events-none absolute -left-32 -top-32 h-80 w-80 rounded-full bg-[#947091]/10 blur-3xl" />
 
-                <h1 className="mb-6 text-2xl font-bold">
-                    Criar conta
-                </h1>
+            <div className="pointer-events-none absolute -bottom-40 -right-32 h-96 w-96 rounded-full bg-[#5CA2D5]/10 blur-3xl" />
 
-                <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-                    <AuthInput
-                        label="Nome"
-                        name="nome"
-                        value={nome}
-                        onChange={(event) =>
-                            setNome(event.target.value)
-                        }
-                        placeholder="Digite seu nome"
-                        required
-                    />
+            <div className="relative grid w-full max-w-5xl items-stretch overflow-hidden rounded-3xl border border-[#E8DDE8] bg-white shadow-2xl shadow-[#705570]/10 lg:grid-cols-2">
 
-                    <AuthInput
-                        label="Telefone"
-                        type="tel"
-                        name="telefone"
-                        value={telefone}
-                        onChange={(event) =>
-                            setTelefone(event.target.value)
-                        }
-                        placeholder="Digite seu telefone"
-                        required
-                    />
+                {/* Painel de apresentação */}
+                <div className="relative hidden flex-col justify-between overflow-hidden bg-[#7a5061] p-10 text-white lg:flex xl:p-12">
 
-                    <AuthInput
-                        label="E-mail"
-                        type="email"
-                        name="email"
-                        value={email}
-                        onChange={(event) =>
-                            setEmail(event.target.value)
-                        }
-                        placeholder="Digite seu e-mail"
-                        required
-                    />
+                    {/* Círculos decorativos */}
+                    <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full `border-35` border-white/5" />
 
-                    <AuthInput
-                        label="Senha"
-                        type="password"
-                        name="senha"
-                        value={senha}
-                        onChange={(event) =>
-                            setSenha(event.target.value)
-                        }
-                        placeholder="Digite sua senha"
-                        required
-                    />
+                    <div className="pointer-events-none absolute -bottom-24 -left-20 h-72 w-72 rounded-full `border-45` border-white/5" />
 
-                    {erro && (
-                        <p className="text-sm text-red-500">
-                            {erro}
+                    <div className="relative z-10">
+
+                        <div className="mb-12 flex items-center gap-3">
+                            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15">
+                                <PawPrint size={27} />
+                            </div>
+
+                            <div>
+                                <h2 className="text-xl font-bold tracking-wide">
+                                    CasaPet104
+                                </h2>
+
+                                <p className="text-xs text-white/70">
+                                    Hospedagem com amor
+                                </p>
+                            </div>
+                        </div>
+
+                        <span className="mb-4 inline-block rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-medium tracking-wide text-white/90">
+                            FAÇA PARTE DA NOSSA FAMÍLIA
+                        </span>
+
+                        <h1 className="max-w-sm text-4xl font-bold leading-tight xl:text-5xl">
+                            Um novo espaço de cuidado para seu melhor amigo.
+                        </h1>
+
+                        <p className="mt-6 max-w-sm text-base leading-relaxed text-white/75">
+                            Crie sua conta para cadastrar seu pet,
+                            solicitar serviços e acompanhar sua rotina
+                            na CasaPet104.
                         </p>
-                    )}
+                    </div>
 
-                    <AuthButton disabled={carregando}>
-                        {carregando
-                            ? "Cadastrando..."
-                            : "Cadastrar"}
-                    </AuthButton>
+                    <div className="relative z-10 mt-12 flex items-center gap-3 rounded-2xl border border-white/15 bg-white/10 p-4">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15">
+                            <ShieldCheck size={23} />
+                        </div>
 
-                </form>
+                        <div>
+                            <p className="text-sm font-semibold">
+                                Mais tranquilidade para você
+                            </p>
 
-                <div className="mt-5 border-t border-gray-200 pt-4 text-center">
-
-                    <p className="text-sm text-gray-600">
-                        Já possui uma conta?
-                    </p>
-
-                    <Link to={slug ? `/${slug}/login` : "/login"}
-                        className="mt-1 inline-block font-medium text-blue-600 hover:underline">
-                        Faça login
-                    </Link>
+                            <p className="mt-0.5 text-xs text-white/70">
+                                Acompanhe os cuidados do seu pet.
+                            </p>
+                        </div>
+                    </div>
                 </div>
 
-            </AuthCard>
+                {/* Área do formulário */}
+                <div className="flex items-center justify-center p-5 sm:p-8 lg:p-10">
 
+                    <AuthCard>
+
+                        {/* Marca compacta para telas menores */}
+                        <div className="mb-7 flex items-center gap-3 lg:hidden">
+                            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F5EFF5] text-[#947091]">
+                                <PawPrint size={24} />
+                            </div>
+
+                            <div>
+                                <h2 className="text-lg font-bold text-[#705570]">
+                                    CasaPet104
+                                </h2>
+
+                                <p className="text-xs text-[#514653]">
+                                    Hospedagem com amor
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="mb-7">
+                            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-[#F5EFF5] text-[#947091]">
+                                <UserPlus size={22} />
+                            </div>
+
+                            <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#947091]">
+                                Área do tutor
+                            </span>
+
+                            <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#705570]">
+                                Crie sua conta
+                            </h1>
+
+                            <p className="mt-2 text-sm leading-relaxed text-[#514653]">
+                                Preencha seus dados para começar a utilizar
+                                os serviços da CasaPet104.
+                            </p>
+                        </div>
+
+                        <form
+                            onSubmit={handleSubmit}
+                            className="flex flex-col gap-4"
+                        >
+                            <AuthInput
+                                label="Nome completo"
+                                name="nome"
+                                value={nome}
+                                onChange={(event) =>
+                                    setNome(event.target.value)
+                                }
+                                placeholder="Digite seu nome"
+                                required
+                            />
+
+                            <AuthInput
+                                label="Telefone"
+                                type="tel"
+                                name="telefone"
+                                value={telefone}
+                                onChange={(event) =>
+                                    setTelefone(event.target.value)
+                                }
+                                placeholder="Digite seu telefone"
+                                required
+                            />
+
+                            <AuthInput
+                                label="E-mail"
+                                type="email"
+                                name="email"
+                                value={email}
+                                onChange={(event) =>
+                                    setEmail(event.target.value)
+                                }
+                                placeholder="Digite seu e-mail"
+                                required
+                            />
+
+                            <AuthInput
+                                label="Senha"
+                                type="password"
+                                name="senha"
+                                value={senha}
+                                onChange={(event) =>
+                                    setSenha(event.target.value)
+                                }
+                                placeholder="Crie uma senha"
+                                required
+                            />
+
+                            {erro && (
+                                <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3">
+                                    <p className="text-sm leading-relaxed text-red-600">
+                                        {erro}
+                                    </p>
+                                </div>
+                            )}
+
+                            <AuthButton disabled={carregando}>
+                                {carregando
+                                    ? "Cadastrando..."
+                                    : "Criar minha conta"}
+                            </AuthButton>
+                        </form>
+
+                        <div className="mt-7 border-t border-[#E8DDE8] pt-6 text-center">
+
+                            <p className="text-sm text-[#514653]">
+                                Já possui uma conta?
+                            </p>
+
+                            <Link
+                                to={slug ? `/${slug}/login` : "/login"}
+                                className="mt-2 inline-flex items-center font-semibold text-[#5CA2D5] transition hover:text-[#4389BC] hover:underline"
+                            >
+                                Faça login
+                            </Link>
+                        </div>
+
+                        <p className="mt-6 text-center text-xs text-gray-400">
+                            CasaPet104 · Hospedagem com amor
+                        </p>
+
+                    </AuthCard>
+                </div>
+            </div>
         </div>
     );
 }
-

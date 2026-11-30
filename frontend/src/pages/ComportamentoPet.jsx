@@ -1,13 +1,10 @@
 
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { buscarComportamentoPet, salvarComportamentoPet } from "../services/comportamentoPetService";
+import { ArrowLeft } from "lucide-react";
 
-import {
-    buscarComportamentoPet,
-    salvarComportamentoPet,
-} from "../services/comportamentoPetService";
-
-const COR_PRINCIPAL = "#1B3347";
+const COR_PRINCIPAL = "#a86ca3";
 
 const formularioInicial = {
     socializaAnimais: null,
@@ -40,12 +37,12 @@ const camposBooleanos = [
 function CampoBooleano({ label, name, value, onChange, descricao }) {
     return (
         <fieldset className="space-y-3">
-            <legend className="text-sm font-semibold leading-6 text-gray-800">
+            <legend className="text-sm font-semibold leading-6 text-[#705570]">
                 {label}
             </legend>
 
             {descricao && (
-                <p className="text-sm leading-5 text-gray-500">
+                <p className="text-sm leading-5 text-[#514653]">
                     {descricao}
                 </p>
             )}
@@ -74,14 +71,15 @@ function CampoBooleano({ label, name, value, onChange, descricao }) {
                                     },
                                 })
                             }
-                            className={`rounded-xl border px-2 py-3 text-xs font-semibold transition sm:px-3 sm:text-sm ${selecionado
-                                    ? opcao.valor === "true"
-                                        ? "border-emerald-600 bg-emerald-50 text-emerald-800 ring-2 ring-emerald-100"
-                                        : opcao.valor === "false"
-                                            ? "border-gray-500 bg-gray-100 text-gray-800 ring-2 ring-gray-200"
-                                            : "border-[#1B3347] bg-slate-50 text-[#1B3347] ring-2 ring-slate-100"
-                                    : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
-                                }`}
+                            className={`rounded-xl border px-2 py-3 text-xs font-semibold transition sm:px-3 sm:text-sm ${
+                                selecionado
+                                ? opcao.valor === "true"
+                                    ? "border-[#947091] bg-[#F5EFF5] text-[#705570] ring-2 ring-[#E8DDE8]"
+                                    : opcao.valor === "false"
+                                        ? "border-[#5CA2D5] bg-[#EFF6FB] text-[#4389BC] ring-2 ring-[#D6E8F5]"
+                                        : "border-[#947091] bg-[#F5EFF5] text-[#705570] ring-2 ring-[#E8DDE8]"
+                                    : "border-[#E8DDE8] bg-white text-[#514653] hover:border-[#5CA2D5] hover:bg-[#EFF6FB]"
+                            }`}
                         >
                             {opcao.texto}
                         </button>
@@ -101,15 +99,12 @@ function CampoTexto({
     textarea = false,
     rows = 4,
 }) {
-    const classes =
-        "w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm leading-6 text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-[#1B3347] focus:ring-2 focus:ring-[#1B3347]/10";
-
+    const classes = "w-full rounded-xl border border-[#E8DDE8] bg-white px-4 py-3 text-sm leading-6 text-[#514653] outline-none transition placeholder:text-gray-400 focus:border-[#5CA2D5] focus:ring-2 focus:ring-[#5CA2D5]/20";
     return (
         <div className="space-y-2">
             <label
                 htmlFor={name}
-                className="block text-sm font-semibold text-gray-700"
-            >
+                className="block text-sm font-semibold text-[#705570]">
                 {label}
             </label>
 
@@ -140,14 +135,14 @@ function CampoTexto({
 
 function SecaoFormulario({ titulo, descricao, children }) {
     return (
-        <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
-            <div className="mb-5 border-b border-gray-100 pb-4">
-                <h2 className="text-lg font-bold text-gray-900">
+        <section className="rounded-2xl border border-[#E8DDE8] bg-white p-5 shadow-sm sm:p-6">
+            <div className="mb-5 border-b border-[#E8DDE8] pb-4">
+                <h2 className="text-lg font-bold text-[#705570]">
                     {titulo}
                 </h2>
 
                 {descricao && (
-                    <p className="mt-1 text-sm leading-6 text-gray-500">
+                    <p className="mt-1 text-sm leading-6 text-[#514653]">
                         {descricao}
                     </p>
                 )}
@@ -298,9 +293,9 @@ export default function ComportamentoPet() {
         return (
             <div className="flex min-h-[60vh] items-center justify-center p-6">
                 <div className="flex flex-col items-center gap-3">
-                    <div className="h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-[#1B3347]" />
+                    <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#E8DDE8] border-t-[#947091]"/>
 
-                    <p className="text-sm font-medium text-gray-500">
+                    <p className="text-sm font-medium text-[#514653]">
                         Carregando informações de comportamento...
                     </p>
                 </div>
@@ -309,16 +304,15 @@ export default function ComportamentoPet() {
     }
 
     return (
-        <div className="min-h-screen bg-gray-50/80 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <div className="min-h-screen bg-[#FAF7FA] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
             <div className="mx-auto max-w-4xl">
                 {/* Cabeçalho */}
                 <header className="mb-8">
                     <button
                         type="button"
                         onClick={voltarParaPet}
-                        className="mb-5 inline-flex items-center gap-2 rounded-lg text-sm font-semibold text-gray-600 transition hover:text-[#1B3347] focus:outline-none focus:ring-2 focus:ring-[#1B3347]/20"
-                    >
-                        <span aria-hidden="true">←</span>
+                        className="inline-flex items-center mb-5 gap-2 text-sm font-semibold text-[#58ace7] transition hover:text-[#2f86c4]">
+                        <ArrowLeft size={17} />
                         Voltar para os detalhes do pet
                     </button>
 
@@ -440,7 +434,7 @@ export default function ComportamentoPet() {
                         </div>
 
                         {formulario.comportamentoAgressivo === true && (
-                            <div className="mt-6 border-t border-gray-100 pt-5">
+                            <div className="mt-6 border-t border-[#E8DDE8] pt-5">
                                 <CampoTexto
                                     label="Em quais situações apresenta essas reações?"
                                     name="situacoesAgressividade"
@@ -499,21 +493,19 @@ export default function ComportamentoPet() {
                     </SecaoFormulario>
 
                     {/* Ações */}
-                    <div className="flex flex-col-reverse gap-3 border-t border-gray-200 pt-5 sm:flex-row sm:justify-end">
+                    <div className="flex flex-col-reverse gap-3 border-t border-[#E8DDE8] pt-5 sm:flex-row sm:justify-end">
                         <button
                             type="button"
                             onClick={voltarParaPet}
                             disabled={salvando}
-                            className="rounded-xl border border-gray-300 bg-white px-6 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
-                        >
+                            className="rounded-xl border border-[#E8DDE8] bg-white px-6 py-3 text-sm font-semibold text-[#705570] transition hover:bg-[#F5EFF5] disabled:cursor-not-allowed disabled:opacity-50">
                             Cancelar
                         </button>
 
                         <button
                             type="submit"
                             disabled={salvando}
-                            className="inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
-                            style={{ backgroundColor: COR_PRINCIPAL }}
+                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#5CA2D5] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#4389BC] disabled:cursor-not-allowed disabled:opacity-60"
                         >
                             {salvando && (
                                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />

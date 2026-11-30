@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
-import { Clock, Save, CreditCard } from "lucide-react";
-
+import { Clock, Save, CreditCard, ArrowLeft } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 
 import {
@@ -23,6 +23,8 @@ import {
     salvarRegrasCobranca,
     buscarRegrasCobrancaServicos,
     salvarRegraCobrancaServico,
+    buscarServicosEmpresa,
+    atualizarPrecoServico,
 } from "../services/regrasCobrancaService";
 
 const diasSemana = [
@@ -594,6 +596,124 @@ export default function ConfiguracoesEmpresa() {
 
 
     // =====================================================
+    // PREÇOS DOS SERVIÇOS
+    // =====================================================
+
+    const [servicos, setServicos] = useState([]);
+    const [carregandoPrecos, setCarregandoPrecos] = useState(true);
+    const [salvandoPrecoId, setSalvandoPrecoId] = useState(null);
+    const [erroPrecos, setErroPrecos] = useState("");
+    const [sucessoPrecos, setSucessoPrecos] = useState("");
+
+    // Carrega os serviços diretamente da tabela servicos.
+    useEffect(() => {
+        let ativo = true;
+
+        async function carregarServicos() {
+            if (!empresaId || !ehAdministrador) {
+                setCarregandoPrecos(false);
+                return;
+            }
+
+            setCarregandoPrecos(true);
+            setErroPrecos("");
+
+            try {
+                const dados = await buscarServicosEmpresa(empresaId);
+
+                if (ativo) {
+                    setServicos(
+                        dados.map((servico) => ({
+                            ...servico,
+                            preco: String(servico.preco ?? 0),
+                        }))
+                    );
+                }
+            } catch (error) {
+                console.error("Erro ao carregar preços:", error);
+
+                if (ativo) {
+                    setErroPrecos(
+                        error.message || "Não foi possível carregar os serviços."
+                    );
+                }
+            } finally {
+                if (ativo) {
+                    setCarregandoPrecos(false);
+                }
+            }
+        }
+
+        carregarServicos();
+
+        return () => {
+            ativo = false;
+        };
+    }, [empresaId, ehAdministrador]);
+
+    // Atualiza o preço digitado na tela.
+    function atualizarPrecoLocal(servicoId, valor) {
+        setServicos((atuais) =>
+            atuais.map((servico) =>
+                servico.id === servicoId
+                    ? { ...servico, preco: valor }
+                    : servico
+            )
+        );
+
+        setErroPrecos("");
+        setSucessoPrecos("");
+    }
+
+    // Salva o preço de um serviço específico.
+    async function handleSalvarPreco(servico) {
+        if (!empresaId || !ehAdministrador) {
+            setErroPrecos("Você não tem permissão para alterar os preços.");
+            return;
+        }
+
+        if (String(servico.preco).trim() === "") {
+            setErroPrecos("Informe o preço do serviço.");
+            return;
+        }
+
+        setSalvandoPrecoId(servico.id);
+        setErroPrecos("");
+        setSucessoPrecos("");
+
+        try {
+            const dadosSalvos = await atualizarPrecoServico(
+                empresaId,
+                servico.id,
+                servico.preco
+            );
+
+            setServicos((atuais) =>
+                atuais.map((item) =>
+                    item.id === dadosSalvos.id
+                        ? {
+                            ...item,
+                            preco: String(dadosSalvos.preco),
+                        }
+                        : item
+                )
+            );
+
+            setSucessoPrecos(
+                `Preço de ${dadosSalvos.nome} atualizado com sucesso!`
+            );
+        } catch (error) {
+            console.error("Erro ao salvar preço:", error);
+
+            setErroPrecos(
+                error.message || "Não foi possível atualizar o preço."
+            );
+        } finally {
+            setSalvandoPrecoId(null);
+        }
+    }
+
+    // =====================================================
     // CAPACIDADE E EXPIRAÇÃO DE AGENDAMENTOS
     // =====================================================
 
@@ -731,7 +851,7 @@ export default function ConfiguracoesEmpresa() {
 
     if (!ehAdministrador) {
         return (
-            <div className="p-8 text-gray-600">
+            <div className="p-8 text-[#514653]">
                 Acesso permitido somente ao administrador.
             </div>
         );
@@ -739,7 +859,7 @@ export default function ConfiguracoesEmpresa() {
 
     if (!empresaId) {
         return (
-            <div className="p-8 text-gray-600">
+            <div className="p-8 text-[#514653]">
                 Não foi possível identificar a empresa vinculada ao
                 administrador.
             </div>
@@ -748,7 +868,7 @@ export default function ConfiguracoesEmpresa() {
 
     if (carregando) {
         return (
-            <div className="p-8 text-gray-600">
+            <div className="p-8 text-[#514653]">
                 Carregando configurações...
             </div>
         );
@@ -759,24 +879,40 @@ export default function ConfiguracoesEmpresa() {
     // =====================================================
 
     return (
-        <div className="min-h-screen bg-gray-50 p-6 md:p-10">
-            <div className="mx-auto max-w-5xl">
+        <div className="min-h-screen bg-[#FAF7FA] px-4 py-8 sm:px-6 md:px-10">
+            <div className="mx-auto max-w-6xl">
                 <header className="mb-8">
-                    <div className="mb-3 flex items-center gap-3">
-                        <div className="rounded-xl bg-blue-100 p-3 text-blue-700">
-                            <Clock size={26} />
+
+                    <Link
+                        to="/admin"
+                        className="mb-6 inline-flex items-center gap-2 rounded-lg text-sm font-semibold text-[#5CA2D5] transition hover:text-[#4389BC]"
+                    >
+                        <ArrowLeft size={17} />
+                        Voltar ao início
+                    </Link>
+
+                    <div className="flex flex-col gap-4 rounded-2xl border border-[#E8DDE8] bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:p-8">
+
+                        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#F5EFF5] text-[#947091]">
+                            <Clock size={28} />
                         </div>
 
                         <div>
-                            <h1 className="text-2xl font-bold text-[#1B3347] md:text-3xl">
+                            <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#947091]">
+                                Administração
+                            </span>
+
+                            <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#705570] md:text-3xl">
                                 Configurações da empresa
                             </h1>
 
-                            <p className="mt-1 text-sm text-gray-600">
-                                Gerencie os horários e as regras de cobrança
-                                dos serviços.
+                            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#514653]">
+                                Gerencie os horários de funcionamento, os serviços,
+                                a capacidade de atendimento e as regras de cobrança
+                                da CasaPet104.
                             </p>
                         </div>
+
                     </div>
                 </header>
 
@@ -784,14 +920,14 @@ export default function ConfiguracoesEmpresa() {
 
                 <form
                     onSubmit={handleSalvar}
-                    className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm md:p-8"
+                    className="rounded-2xl border border-[#E8DDE8] bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md md:p-8"
                 >
                     <div className="mb-6">
-                        <h2 className="text-lg font-semibold text-[#1B3347]">
+                        <h2 className="text-lg font-semibold text-[#705570]">
                             Funcionamento semanal
                         </h2>
 
-                        <p className="mt-1 text-sm text-gray-500">
+                        <p className="mt-1 text-sm text-[#514653]">
                             Defina os dias e horários de atendimento.
                         </p>
                     </div>
@@ -800,9 +936,9 @@ export default function ConfiguracoesEmpresa() {
                         {horarios.map((horario) => (
                             <div
                                 key={horario.dia_semana}
-                                className="grid grid-cols-1 items-center gap-4 rounded-xl border border-gray-100 p-4 md:grid-cols-[1.2fr_0.8fr_1fr_1fr]"
+                                className="grid grid-cols-1 items-center gap-4 rounded-xl border border-[#E8DDE8] bg-[#FAF7FA] p-4 transition hover:border-[#D6C5D6] md:grid-cols-[1.2fr_0.8fr_1fr_1fr]"
                             >
-                                <span className="font-medium text-[#1B3347]">
+                                <span className="font-medium text-[#705570]">
                                     {diasSemana[horario.dia_semana]}
                                 </span>
 
@@ -817,12 +953,12 @@ export default function ConfiguracoesEmpresa() {
                                                 event.target.checked
                                             )
                                         }
-                                        className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                        className="h-4 w-4 cursor-pointer rounded border-[#D6C5D6] text-[#947091] accent-[#947091] focus:ring-2 focus:ring-[#947091]/20"
                                     />
                                     Aberto
                                 </label>
 
-                                <label className="text-sm text-gray-600">
+                                <label className="text-sm text-[#514653]">
                                     <span className="mb-1 block">
                                         Abertura
                                     </span>
@@ -839,11 +975,11 @@ export default function ConfiguracoesEmpresa() {
                                                 event.target.value
                                             )
                                         }
-                                        className="w-full rounded-lg border border-gray-300 p-2 text-gray-800 disabled:bg-gray-100"
+                                        className="w-full rounded-xl border border-[#E8DDE8] bg-white px-3 py-2.5 text-sm text-[#514653] outline-none transition hover:border-[#D6C5D6] focus:border-[#5CA2D5] focus:ring-2 focus:ring-[#5CA2D5]/20 disabled:cursor-not-allowed disabled:bg-[#FAF7FA] disabled:text-gray-400"
                                     />
                                 </label>
 
-                                <label className="text-sm text-gray-600">
+                                <label className="text-sm text-[#514653]">
                                     <span className="mb-1 block">
                                         Fechamento
                                     </span>
@@ -860,7 +996,7 @@ export default function ConfiguracoesEmpresa() {
                                                 event.target.value
                                             )
                                         }
-                                        className="w-full rounded-lg border border-gray-300 p-2 text-gray-800 disabled:bg-gray-100"
+                                        className="w-full rounded-xl border border-[#E8DDE8] bg-white px-3 py-2.5 text-sm text-[#514653] outline-none transition hover:border-[#D6C5D6] focus:border-[#5CA2D5] focus:ring-2 focus:ring-[#5CA2D5]/20 disabled:cursor-not-allowed disabled:bg-[#FAF7FA] disabled:text-gray-400"
                                     />
                                 </label>
                             </div>
@@ -889,7 +1025,7 @@ export default function ConfiguracoesEmpresa() {
                         <button
                             type="submit"
                             disabled={salvando || horarios.length !== 7}
-                            className="flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="flex items-center justify-center gap-2 rounded-xl bg-[#5CA2D5] px-5 py-3 font-semibold text-white shadow-sm shadow-[#5CA2D5]/20 transition duration-200 hover:-translate-y-0.5 hover:bg-[#4389BC] hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
                         >
                             <Save size={18} />
                             {salvando ? "Salvando..." : "Salvar horários"}
@@ -901,21 +1037,21 @@ export default function ConfiguracoesEmpresa() {
 
                 <form
                     onSubmit={handleSalvarConfiguracoes}
-                    className="mt-6 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm md:p-8"
+                    className="mt-6 rounded-2xl border border-[#E8DDE8] bg-white p-5 shadow-sm md:p-8"
                 >
                     <div className="mb-6">
-                        <h2 className="text-lg font-semibold text-[#1B3347]">
+                        <h2 className="text-lg font-semibold text-[#705570]">
                             Horários de entrada e saída
                         </h2>
 
-                        <p className="mt-1 text-sm text-gray-500">
+                        <p className="mt-1 text-sm text-[#514653]">
                             Configure os intervalos permitidos para atendimento,
                             entrada e retirada dos pets.
                         </p>
                     </div>
 
                     {carregandoConfiguracoes ? (
-                        <p className="text-sm text-gray-600">
+                        <p className="text-sm text-[#514653]">
                             Carregando horários...
                         </p>
                     ) : (
@@ -923,18 +1059,18 @@ export default function ConfiguracoesEmpresa() {
                             {gruposHorarios.map((grupo) => (
                                 <div
                                     key={grupo.inicio}
-                                    className="rounded-xl border border-gray-100 p-4"
+                                    className="rounded-xl border border-[#E8DDE8] bg-[#FAF7FA] p-5 transition hover:border-[#D6C5D6] focus-within:border-[#D6C5D6]"
                                 >
-                                    <h3 className="font-semibold text-[#1B3347]">
+                                    <h3 className="font-semibold text-[#705570]">
                                         {grupo.titulo}
                                     </h3>
 
-                                    <p className="mt-1 text-sm text-gray-500">
+                                    <p className="mt-1 text-sm text-[#514653]">
                                         {grupo.descricao}
                                     </p>
 
                                     <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                                        <label className="text-sm text-gray-600">
+                                        <label className="text-sm text-[#514653]">
                                             <span className="mb-1 block">
                                                 Início
                                             </span>
@@ -953,7 +1089,7 @@ export default function ConfiguracoesEmpresa() {
                                             />
                                         </label>
 
-                                        <label className="text-sm text-gray-600">
+                                        <label className="text-sm text-[#514653]">
                                             <span className="mb-1 block">
                                                 Fim
                                             </span>
@@ -1002,7 +1138,7 @@ export default function ConfiguracoesEmpresa() {
                                 salvandoConfiguracoes ||
                                 carregandoConfiguracoes
                             }
-                            className="flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="flex items-center justify-center gap-2 rounded-xl bg-[#5CA2D5] px-5 py-3 font-semibold text-white shadow-sm shadow-[#5CA2D5]/20 transition duration-200 hover:-translate-y-0.5 hover:bg-[#4389BC] hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
                         >
                             <Save size={18} />
                             {salvandoConfiguracoes
@@ -1016,27 +1152,27 @@ export default function ConfiguracoesEmpresa() {
 
                 <form
                     onSubmit={handleSalvarCobranca}
-                    className="mt-6 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm md:p-8"
+                    className="mt-6 rounded-2xl border border-[#E8DDE8] bg-white p-5 shadow-sm md:p-8"
                 >
                     <div className="mb-6">
-                        <h2 className="text-lg font-semibold text-[#1B3347]">
+                        <h2 className="text-lg font-semibold text-[#705570]">
                             Configurações gerais de cobrança
                         </h2>
 
-                        <p className="mt-1 text-sm text-gray-500">
+                        <p className="mt-1 text-sm text-[#514653]">
                             Configure a taxa de adaptação e a capacidade diária
                             geral da empresa.
                         </p>
                     </div>
 
                     {carregandoCobranca ? (
-                        <p className="text-sm text-gray-600">
+                        <p className="text-sm text-[#514653]">
                             Carregando regras de cobrança...
                         </p>
                     ) : (
                         <div className="space-y-6">
                             <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-                                <label className="text-sm text-gray-600">
+                                <label className="text-sm text-[#514653]">
                                     <span className="mb-1 block font-medium">
                                         Taxa de adaptação (R$)
                                     </span>
@@ -1053,11 +1189,11 @@ export default function ConfiguracoesEmpresa() {
                                                 event.target.value
                                             )
                                         }
-                                        className="w-full rounded-lg border border-gray-300 p-2.5 text-gray-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                                        className="w-full rounded-xl border border-[#E8DDE8] bg-white px-3 py-2.5 text-sm text-[#514653] outline-none transition hover:border-[#D6C5D6] focus:border-[#5CA2D5] focus:ring-2 focus:ring-[#5CA2D5]/20"
                                     />
                                 </label>
 
-                                <label className="text-sm text-gray-600">
+                                <label className="text-sm text-[#514653]">
                                     <span className="mb-1 block font-medium">
                                         Percentual geral de referência (%)
                                     </span>
@@ -1075,16 +1211,16 @@ export default function ConfiguracoesEmpresa() {
                                                 event.target.value
                                             )
                                         }
-                                        className="w-full rounded-lg border border-gray-300 p-2.5 text-gray-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                                        className="w-full rounded-xl border border-[#E8DDE8] bg-white px-3 py-2.5 text-sm text-[#514653] outline-none transition hover:border-[#D6C5D6] focus:border-[#5CA2D5] focus:ring-2 focus:ring-[#5CA2D5]/20"
                                     />
 
-                                    <span className="mt-1 block text-xs text-gray-500">
+                                    <span className="mt-1 block text-xs text-[#514653]">
                                         O percentual efetivo de cada serviço
                                         é configurado abaixo.
                                     </span>
                                 </label>
 
-                                <label className="text-sm text-gray-600">
+                                <label className="text-sm text-[#514653]">
                                     <span className="mb-1 block font-medium">
                                         Limite geral de pets por dia
                                     </span>
@@ -1101,12 +1237,12 @@ export default function ConfiguracoesEmpresa() {
                                                 event.target.value
                                             )
                                         }
-                                        className="w-full rounded-lg border border-gray-300 p-2.5 text-gray-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                                        className="w-full rounded-xl border border-[#E8DDE8] bg-white px-3 py-2.5 text-sm text-[#514653] outline-none transition hover:border-[#D6C5D6] focus:border-[#5CA2D5] focus:ring-2 focus:ring-[#5CA2D5]/20"
                                     />
                                 </label>
                             </div>
 
-                            <div className="space-y-4 rounded-xl border border-gray-100 p-4">
+                            <div className="space-y-4 rounded-xl border border-[#E8DDE8] p-4">
                                 <label className="flex items-start gap-3">
                                     <input
                                         type="checkbox"
@@ -1121,11 +1257,11 @@ export default function ConfiguracoesEmpresa() {
                                     />
 
                                     <span>
-                                        <span className="block font-medium text-[#1B3347]">
+                                        <span className="block font-medium text-[#705570]">
                                             Configuração geral de sinal obrigatório
                                         </span>
 
-                                        <span className="mt-1 block text-sm text-gray-500">
+                                        <span className="mt-1 block text-sm text-[#514653]">
                                             Campo legado mantido para compatibilidade.
                                             As regras específicas dos serviços são
                                             configuradas na seção seguinte.
@@ -1147,11 +1283,11 @@ export default function ConfiguracoesEmpresa() {
                                     />
 
                                     <span>
-                                        <span className="block font-medium text-[#1B3347]">
+                                        <span className="block font-medium text-[#705570]">
                                             Permitir reembolso do sinal
                                         </span>
 
-                                        <span className="mt-1 block text-sm text-gray-500">
+                                        <span className="mt-1 block text-sm text-[#514653]">
                                             Configuração geral. As condições de
                                             cancelamento ainda precisam ser aplicadas
                                             ao fluxo de reservas.
@@ -1184,7 +1320,7 @@ export default function ConfiguracoesEmpresa() {
                         <button
                             type="submit"
                             disabled={salvandoCobranca || carregandoCobranca}
-                            className="flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="flex items-center justify-center gap-2 rounded-xl bg-[#5CA2D5] px-5 py-3 font-semibold text-white shadow-sm shadow-[#5CA2D5]/20 transition duration-200 hover:-translate-y-0.5 hover:bg-[#4389BC] hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
                         >
                             <Save size={18} />
                             {salvandoCobranca
@@ -1194,11 +1330,127 @@ export default function ConfiguracoesEmpresa() {
                     </div>
                 </form>
 
+
+                {/* SEÇÃO: PREÇOS DOS SERVIÇOS */}
+
+                <section className="mt-6 rounded-2xl border border-[#E8DDE8] bg-white p-5 shadow-sm md:p-8">
+
+                    <div className="mb-6">
+                        <h2 className="text-lg font-semibold text-[#705570]">
+                            Preços dos serviços
+                        </h2>
+
+                        <p className="mt-1 text-sm text-[#514653]">
+                            Consulte e atualize os preços dos serviços oferecidos pela empresa.
+                        </p>
+                    </div>
+
+                    {carregandoPrecos ? (
+                        <p className="text-sm text-[#514653]">
+                            Carregando preços dos serviços...
+                        </p>
+                    ) : erroPrecos && servicos.length === 0 ? (
+                        <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+                            {erroPrecos}
+                        </p>
+                    ) : servicos.length === 0 ? (
+                        <p className="rounded-lg bg-gray-50 p-4 text-sm text-[#514653]">
+                            Nenhum serviço cadastrado para esta empresa.
+                        </p>
+                    ) : (
+                        <div className="space-y-4">
+
+                            {servicos.map((servico) => (
+                                <div
+                                    key={servico.id}
+                                    className="grid grid-cols-1 items-end gap-4 rounded-xl border border-[#E8DDE8] bg-[#FAF7FA] p-4 transition duration-200 hover:border-[#D6C5D6] hover:bg-white md:grid-cols-[1fr_180px_auto] border-[#E8DDE8] p-4 md:grid-cols-[1fr_180px_auto]"
+                                >
+
+                                    <div>
+                                        <h3 className="font-semibold text-[#705570]">
+                                            {servico.nome}
+                                        </h3>
+
+                                        <p className="mt-1 text-xs text-[#514653]">
+                                            {servico.forma_cobranca}
+                                        </p>
+
+                                        {!servico.ativo && (
+                                            <span className="mt-2 inline-flex items-center rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">
+                                                Serviço inativo
+                                            </span>
+                                        )}
+                                    </div>
+
+                                    <label className="text-sm text-[#514653]">
+                                        <span className="mb-1 block font-medium">
+                                            Preço (R$)
+                                        </span>
+
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            step="0.01"
+                                            required
+                                            value={servico.preco}
+                                            onChange={(event) =>
+                                                atualizarPrecoLocal(
+                                                    servico.id,
+                                                    event.target.value
+                                                )
+                                            }
+                                            className="w-full rounded-xl border border-[#E8DDE8] bg-white px-3 py-2.5 text-sm text-[#514653] outline-none transition hover:border-[#D6C5D6] focus:border-[#5CA2D5] focus:ring-2 focus:ring-[#5CA2D5]/20"
+                                        />
+                                    </label>
+
+                                    <button
+                                        type="button"
+                                        onClick={() => handleSalvarPreco(servico)}
+                                        disabled={
+                                            salvandoPrecoId !== null ||
+                                            carregandoPrecos
+                                        }
+                                        className="flex items-center justify-center gap-2 rounded-xl bg-[#5CA2D5] px-5 py-2.5 font-semibold text-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-[#4389BC] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+                                    >
+                                        <Save size={18} />
+
+                                        {salvandoPrecoId === servico.id
+                                            ? "Salvando..."
+                                            : "Salvar preço"}
+                                    </button>
+
+                                </div>
+                            ))}
+
+                        </div>
+                    )}
+
+                    {erroPrecos && servicos.length > 0 && (
+                        <p
+                            role="alert"
+                            className="mt-5 rounded-lg bg-red-50 p-3 text-sm text-red-700"
+                        >
+                            {erroPrecos}
+                        </p>
+                    )}
+
+                    {sucessoPrecos && (
+                        <p
+                            role="status"
+                            className="mt-5 rounded-lg bg-green-50 p-3 text-sm text-green-700"
+                        >
+                            {sucessoPrecos}
+                        </p>
+                    )}
+
+                </section>
+
+
                 {/* FORMULÁRIO 4: REGRAS POR SERVIÇO */}
 
                 <form
                     onSubmit={handleSalvarRegrasServicos}
-                    className="mt-6 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm md:p-8"
+                    className="mt-6 rounded-2xl border border-[#E8DDE8] bg-white p-5 shadow-sm md:p-8"
                 >
                     <div className="mb-6 flex items-start gap-3">
                         <div className="rounded-xl bg-blue-100 p-3 text-blue-700">
@@ -1206,11 +1458,11 @@ export default function ConfiguracoesEmpresa() {
                         </div>
 
                         <div>
-                            <h2 className="text-lg font-semibold text-[#1B3347]">
+                            <h2 className="text-lg font-semibold text-[#705570]">
                                 Regras de cobrança por serviço
                             </h2>
 
-                            <p className="mt-1 text-sm text-gray-500">
+                            <p className="mt-1 text-sm text-[#514653]">
                                 Configure separadamente a exigência de sinal
                                 para cada serviço cadastrado.
                             </p>
@@ -1218,7 +1470,7 @@ export default function ConfiguracoesEmpresa() {
                     </div>
 
                     {carregandoServicos ? (
-                        <p className="text-sm text-gray-600">
+                        <p className="text-sm text-[#514653]">
                             Carregando regras dos serviços...
                         </p>
                     ) : erroServicos && regrasServicos.length === 0 ? (
@@ -1244,15 +1496,15 @@ export default function ConfiguracoesEmpresa() {
                             {regrasServicos.map((regra) => (
                                 <div
                                     key={regra.id || regra.servico_id}
-                                    className="rounded-xl border border-gray-200 p-4 md:p-5"
+                                    className="rounded-xl border border-[#E8DDE8] bg-[#FAF7FA] p-4 transition duration-200 hover:border-[#D6C5D6] md:p-5"
                                 >
                                     <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                                         <div>
-                                            <h3 className="font-semibold text-[#1B3347]">
+                                            <h3 className="font-semibold text-[#705570]">
                                                 {formatarNomeServico(regra)}
                                             </h3>
 
-                                            <p className="mt-1 text-xs text-gray-500">
+                                            <p className="mt-1 text-xs text-[#514653]">
                                                 Tipo de cobrança:{" "}
                                                 {regra.tipo_cobranca}
                                             </p>
@@ -1269,7 +1521,7 @@ export default function ConfiguracoesEmpresa() {
                                                         event.target.checked
                                                     )
                                                 }
-                                                className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                                className="h-4 w-4 cursor-pointer rounded border-[#D6C5D6] text-[#947091] accent-[#947091] focus:ring-2 focus:ring-[#947091]/20"
                                             />
                                             Regra ativa
                                         </label>
@@ -1291,11 +1543,11 @@ export default function ConfiguracoesEmpresa() {
                                             />
 
                                             <span>
-                                                <span className="block font-medium text-[#1B3347]">
+                                                <span className="block font-medium text-[#705570]">
                                                     Exigir sinal para este serviço
                                                 </span>
 
-                                                <span className="mt-1 block text-sm text-gray-500">
+                                                <span className="mt-1 block text-sm text-[#514653]">
                                                     Quando desativado, o serviço
                                                     não exige pagamento de sinal
                                                     por esta regra.
@@ -1303,7 +1555,7 @@ export default function ConfiguracoesEmpresa() {
                                             </span>
                                         </label>
 
-                                        <label className="block max-w-sm text-sm text-gray-600">
+                                        <label className="block max-w-sm text-sm text-[#514653]">
                                             <span className="mb-1 block font-medium">
                                                 Percentual do sinal (%)
                                             </span>
@@ -1327,7 +1579,7 @@ export default function ConfiguracoesEmpresa() {
                                             />
                                         </label>
 
-                                        <label className="block text-sm text-gray-600">
+                                        <label className="block text-sm text-[#514653]">
                                             <span className="mb-1 block font-medium">
                                                 Observações da cobrança
                                             </span>
@@ -1343,7 +1595,7 @@ export default function ConfiguracoesEmpresa() {
                                                     )
                                                 }
                                                 placeholder="Ex.: condições específicas de pagamento..."
-                                                className="w-full rounded-lg border border-gray-300 p-2.5 text-gray-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                                                className="w-full rounded-xl border border-[#E8DDE8] bg-white px-3 py-2.5 text-sm text-[#514653] outline-none transition hover:border-[#D6C5D6] focus:border-[#5CA2D5] focus:ring-2 focus:ring-[#5CA2D5]/20"
                                             />
                                         </label>
                                     </div>
@@ -1378,7 +1630,7 @@ export default function ConfiguracoesEmpresa() {
                                 carregandoServicos ||
                                 regrasServicos.length === 0
                             }
-                            className="flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="flex items-center justify-center gap-2 rounded-xl bg-[#5CA2D5] px-5 py-3 font-semibold text-white shadow-sm shadow-[#5CA2D5]/20 transition duration-200 hover:-translate-y-0.5 hover:bg-[#4389BC] hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
                         >
                             <Save size={18} />
                             {salvandoServicos
@@ -1393,7 +1645,7 @@ export default function ConfiguracoesEmpresa() {
 
                 <form
                     onSubmit={handleSalvarLimites}
-                    className="mt-6 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm md:p-8"
+                    className="mt-6 rounded-2xl border border-[#E8DDE8] bg-white p-5 shadow-sm md:p-8"
                 >
                     <div className="mb-6 flex items-start gap-3">
                         <div className="rounded-xl bg-blue-100 p-3 text-blue-700">
@@ -1401,11 +1653,11 @@ export default function ConfiguracoesEmpresa() {
                         </div>
 
                         <div>
-                            <h2 className="text-lg font-semibold text-[#1B3347]">
+                            <h2 className="text-lg font-semibold text-[#705570]">
                                 Capacidade e expiração de agendamentos
                             </h2>
 
-                            <p className="mt-1 text-sm text-gray-500">
+                            <p className="mt-1 text-sm text-[#514653]">
                                 Defina a capacidade de atendimento e o tempo
                                 permitido para solicitações pendentes.
                             </p>
@@ -1413,12 +1665,12 @@ export default function ConfiguracoesEmpresa() {
                     </div>
 
                     {carregandoLimites ? (
-                        <p className="text-sm text-gray-600">
+                        <p className="text-sm text-[#514653]">
                             Carregando limites da empresa...
                         </p>
                     ) : (
                         <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-                            <label className="text-sm text-gray-600">
+                            <label className="text-sm text-[#514653]">
                                 <span className="mb-1 block font-medium">
                                     Capacidade da hospedagem
                                 </span>
@@ -1435,16 +1687,16 @@ export default function ConfiguracoesEmpresa() {
                                             event.target.value
                                         )
                                     }
-                                    className="w-full rounded-lg border border-gray-300 p-2.5 text-gray-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                                    className="w-full rounded-xl border border-[#E8DDE8] bg-white px-3 py-2.5 text-sm text-[#514653] outline-none transition hover:border-[#D6C5D6] focus:border-[#5CA2D5] focus:ring-2 focus:ring-[#5CA2D5]/20"
                                 />
 
-                                <span className="mt-1 block text-xs text-gray-500">
+                                <span className="mt-1 block text-xs text-[#514653]">
                                     Número máximo de pets hospedados
                                     simultaneamente.
                                 </span>
                             </label>
 
-                            <label className="text-sm text-gray-600">
+                            <label className="text-sm text-[#514653]">
                                 <span className="mb-1 block font-medium">
                                     Capacidade diária da creche
                                 </span>
@@ -1461,16 +1713,16 @@ export default function ConfiguracoesEmpresa() {
                                             event.target.value
                                         )
                                     }
-                                    className="w-full rounded-lg border border-gray-300 p-2.5 text-gray-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                                    className="w-full rounded-xl border border-[#E8DDE8] bg-white px-3 py-2.5 text-sm text-[#514653] outline-none transition hover:border-[#D6C5D6] focus:border-[#5CA2D5] focus:ring-2 focus:ring-[#5CA2D5]/20"
                                 />
 
-                                <span className="mt-1 block text-xs text-gray-500">
+                                <span className="mt-1 block text-xs text-[#514653]">
                                     Número máximo de pets atendidos
                                     na creche por dia.
                                 </span>
                             </label>
 
-                            <label className="text-sm text-gray-600">
+                            <label className="text-sm text-[#514653]">
                                 <span className="mb-1 block font-medium">
                                     Expiração da solicitação (minutos)
                                 </span>
@@ -1489,10 +1741,10 @@ export default function ConfiguracoesEmpresa() {
                                             event.target.value
                                         )
                                     }
-                                    className="w-full rounded-lg border border-gray-300 p-2.5 text-gray-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                                    className="w-full rounded-xl border border-[#E8DDE8] bg-white px-3 py-2.5 text-sm text-[#514653] outline-none transition hover:border-[#D6C5D6] focus:border-[#5CA2D5] focus:ring-2 focus:ring-[#5CA2D5]/20"
                                 />
 
-                                <span className="mt-1 block text-xs text-gray-500">
+                                <span className="mt-1 block text-xs text-[#514653]">
                                     Tempo configurado para uma solicitação
                                     pendente, antes de poder expirar.
                                 </span>
@@ -1525,7 +1777,7 @@ export default function ConfiguracoesEmpresa() {
                                 salvandoLimites ||
                                 carregandoLimites
                             }
-                            className="flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="flex items-center justify-center gap-2 rounded-xl bg-[#5CA2D5] px-5 py-3 font-semibold text-white shadow-sm shadow-[#5CA2D5]/20 transition duration-200 hover:-translate-y-0.5 hover:bg-[#4389BC] hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
                         >
                             <Save size={18} />
 

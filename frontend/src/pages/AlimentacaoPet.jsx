@@ -1,13 +1,13 @@
-
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
 
 import {
     buscarAlimentacaoPet,
     salvarAlimentacaoPet,
 } from "../services/alimentacaoPetService";
 
-const COR_PRINCIPAL = "#1B3347";
+const COR_PRINCIPAL = "#947091";
 
 function CampoTexto({
     id,
@@ -25,7 +25,7 @@ function CampoTexto({
         <div>
             <label
                 htmlFor={id}
-                className="block text-sm font-semibold text-gray-800"
+                className="block text-sm font-semibold text-[#705570]"
             >
                 {titulo}
             </label>
@@ -46,9 +46,10 @@ function CampoTexto({
                 placeholder={placeholder}
                 aria-invalid={Boolean(erro)}
                 aria-describedby={erro ? `${id}-erro` : undefined}
-                className={`mt-2 w-full rounded-xl border bg-white px-4 py-3 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:ring-2 focus:ring-[#1B3347]/15 ${erro
+                className={`mt-2 w-full rounded-xl border bg-white px-4 py-3 text-sm text-[#514653] outline-none transition placeholder:text-gray-400 focus:ring-2 focus:ring-[#5CA2D5]/20 
+                    ${erro
                         ? "border-red-400 focus:border-red-500"
-                        : "border-gray-300 focus:border-[#1B3347]"
+                        : "border-[#E8DDE8] focus:border-[#5CA2D5]"
                     }`}
             />
 
@@ -75,13 +76,13 @@ function CampoAreaTexto({
         <div>
             <label
                 htmlFor={id}
-                className="block text-sm font-semibold text-gray-800"
+                className="block text-sm font-semibold text-[#705570]"
             >
                 {titulo}
             </label>
 
             {descricao && (
-                <p className="mt-1 text-sm leading-5 text-gray-500">
+                <p className="mt-1 text-sm leading-5 text-[#514653]">
                     {descricao}
                 </p>
             )}
@@ -93,7 +94,7 @@ function CampoAreaTexto({
                 onChange={onChange}
                 rows={linhas}
                 placeholder={placeholder}
-                className="mt-2 w-full resize-y rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-[#1B3347] focus:ring-2 focus:ring-[#1B3347]/15"
+                className="mt-2 w-full resize-y rounded-xl border border-[#E8DDE8] bg-white px-4 py-3 text-sm text-[#514653] outline-none transition placeholder:text-gray-400 focus:border-[#5CA2D5] focus:ring-2 focus:ring-[#5CA2D5]/20"
             />
         </div>
     );
@@ -101,19 +102,19 @@ function CampoAreaTexto({
 
 function SecaoFormulario({ icone, titulo, descricao, children }) {
     return (
-        <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+        <section className="rounded-2xl border border-[#E8DDE8] bg-white p-5 shadow-sm sm:p-6">
             <div className="mb-6 flex items-start gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-xl">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F5EFF5] text-xl">
                     {icone}
                 </div>
 
                 <div>
-                    <h2 className="text-lg font-bold text-gray-900">
+                    <h2 className="text-lg font-bold text-[#705570]">
                         {titulo}
                     </h2>
 
                     {descricao && (
-                        <p className="mt-1 text-sm leading-5 text-gray-500">
+                        <p className="mt-1 text-sm leading-5 text-[#514653]">
                             {descricao}
                         </p>
                     )}
@@ -277,15 +278,15 @@ export default function AlimentacaoPet() {
 
     if (carregando) {
         return (
-            <main className="flex min-h-screen items-center justify-center bg-gray-50 p-6">
+            <main className="flex min-h-screen items-center justify-center bg-[#FAF7FA] p-6">
                 <div className="text-center">
                     <div
-                        className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-[#1B3347]"
+                        className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-[#E8DDE8] border-t-[#947091]"
                         role="status"
                         aria-label="Carregando"
                     />
 
-                    <p className="mt-4 text-sm text-gray-600">
+                    <p className="mt-4 text-sm text-[#514653]">
                         Carregando informações de alimentação...
                     </p>
                 </div>
@@ -294,17 +295,15 @@ export default function AlimentacaoPet() {
     }
 
     return (
-        <main className="min-h-screen bg-gray-50 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="min-h-screen bg-[#FAF7FA] px-4 py-6 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-4xl">
                 <Link
                     to={`/pets/${id}`}
-                    className="inline-flex items-center gap-2 text-sm font-medium text-[#1B3347] transition hover:underline"
-                >
-                    <span aria-hidden="true">←</span>
-                    Voltar para o pet
+                    className="inline-flex items-center gap-2 text-sm font-semibold text-[#58ace7] transition hover:text-[#2f86c4]">
+                    <ArrowLeft size={17} />  Voltar para pet
                 </Link>
 
-                <header className="mt-5 rounded-2xl bg-[#1B3347] p-6 text-white shadow-sm sm:p-8">
+                <header className="mt-5 rounded-2xl bg-[#a86ca3] p-6 text-white shadow-sm sm:p-8">
                     <div className="flex items-start gap-4">
                         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/10 text-2xl">
                             🍽️
@@ -442,10 +441,10 @@ export default function AlimentacaoPet() {
                         />
                     </SecaoFormulario>
 
-                    <div className="flex flex-col-reverse gap-3 border-t border-gray-200 pt-5 sm:flex-row sm:justify-end">
+                    <div className="flex flex-col-reverse gap-3 border-t border-[#E8DDE8] pt-5 sm:flex-row sm:justify-end">
                         <Link
                             to={`/pets/${id}`}
-                            className="inline-flex items-center justify-center rounded-xl border border-gray-300 bg-white px-5 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-100"
+                            className="inline-flex items-center justify-center rounded-xl border border-[#E8DDE8] bg-white px-5 py-3 text-sm font-semibold text-[#514653] transition hover:bg-[#fcedfc]"
                         >
                             Cancelar
                         </Link>
@@ -453,7 +452,7 @@ export default function AlimentacaoPet() {
                         <button
                             type="submit"
                             disabled={salvando}
-                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1B3347] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#27465e] disabled:cursor-not-allowed disabled:opacity-60"
+                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#419ddf] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#398ac4] disabled:cursor-not-allowed disabled:opacity-60"
                         >
                             {salvando && (
                                 <span

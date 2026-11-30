@@ -100,6 +100,35 @@ export function AuthProvider({ children }) {
 
     const ehEquipe = ehAdministrador || ehFuncionario;
 
+    const atualizarPerfil = useCallback(async ({ nome, telefone }) => {
+        if (!usuario?.id) {
+            throw new Error("Usuário não identificado.");
+        }
+
+        if (!nome?.trim()) {
+            throw new Error("Informe seu nome.");
+        }
+
+        const { data, error } = await supabase
+            .from("usuarios")
+            .update({
+                nome: nome.trim(),
+                telefone: telefone?.trim() || null,
+            })
+            .eq("id", usuario.id)
+            .select()
+            .single();
+
+        if (error) {
+            throw new Error(`Erro ao atualizar perfil: ${error.message}`);
+        }
+
+        // Atualiza os dados disponíveis no AuthContext.
+        setUsuario(data);
+
+        return data;
+    }, [usuario?.id]);
+
     return (
         <AuthContext.Provider
             value={{
@@ -111,11 +140,13 @@ export function AuthProvider({ children }) {
                 ehEquipe,
                 carregando,
                 atualizarVinculosEmpresa,
+                atualizarPerfil,
             }}
         >
             {children}
         </AuthContext.Provider>
     );
+
 }
 
 export function useAuth() {

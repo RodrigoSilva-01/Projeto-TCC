@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import {ArrowLeft} from "lucide-react";
 
 import {
     atualizarPet,
@@ -112,8 +113,8 @@ export default function PetEditar() {
 
     if (carregando) {
         return (
-            <main className="p-6">
-                <p className="text-gray-500">
+            <main className="min-h-full bg-[#FAF7FA] p-5 sm:p-8">
+                <p className="text-[#654a69]">
                     Carregando informações do pet...
                 </p>
             </main>
@@ -121,20 +122,21 @@ export default function PetEditar() {
     }
 
     return (
-        <main className="p-6">
+        <main className="min-h-full bg-[#FCF7FC] p-4 sm:p-6 lg:p-8">
 
             <div className="mb-6">
                 <Link
                     to={`/pets/${id}`}
-                    className="text-sm text-blue-600 hover:underline"
-                >
-                    ← Voltar para detalhes
+                    className="inline-flex items-center gap-2 text-sm font-semibold text-[#58ace7] transition hover:text-[#2f86c4]">
+                    <ArrowLeft size={17} />  Voltar para detalhes
                 </Link>
             </div>
 
-            <h1 className="mb-6 text-2xl font-bold">
-                Editar Pet
-            </h1>
+            <div className="mx-auto mb-6 max-w-2xl">
+                <h1 className="text-2xl font-bold text-[#705570]">
+                    Editar Pet
+                </h1>
+            </div>
 
             {erro && (
                 <div className="mb-6 rounded-lg bg-red-50 p-4 text-red-600">
@@ -144,13 +146,13 @@ export default function PetEditar() {
 
             <form
                 onSubmit={handleSubmit}
-                className="max-w-2xl space-y-5 rounded-xl border border-gray-200 bg-white p-6 shadow-sm"
+                className="mx-auto max-w-2xl space-y-5 rounded-2xl border border-[#E8DDE8] bg-white p-5 shadow-sm sm:p-6"
             >
 
                 <div>
                     <label
                         htmlFor="nome"
-                        className="mb-1 block text-sm font-medium text-gray-700"
+                        className="mb-1 block text-sm font-semibold text-[#705570]"
                     >
                         Nome
                     </label>
@@ -162,14 +164,14 @@ export default function PetEditar() {
                         value={formulario.nome}
                         onChange={handleChange}
                         required
-                        className="w-full rounded-lg border border-gray-300 px-4 py-2 outline-none focus:border-blue-500"
+                        className="w-full rounded-lg border border-[#E8DDE8] bg-white px-4 py-2.5 text-[#514653] outline-none transition placeholder:text-gray-400 focus:border-[#5CA2D5] focus:ring-2 focus:ring-[#5CA2D5]/20"
                     />
                 </div>
 
                 <div>
                     <label
                         htmlFor="raca"
-                        className="mb-1 block text-sm font-medium text-gray-700"
+                        className="mb-1 block text-sm font-semibold text-[#705570]"
                     >
                         Raça
                     </label>
@@ -180,7 +182,7 @@ export default function PetEditar() {
                         type="text"
                         value={formulario.raca}
                         onChange={handleChange}
-                        className="w-full rounded-lg border border-gray-300 px-4 py-2 outline-none focus:border-blue-500"
+                        className="w-full rounded-lg border border-[#E8DDE8] bg-white px-4 py-2.5 text-[#514653] outline-none transition placeholder:text-gray-400 focus:border-[#5CA2D5] focus:ring-2 focus:ring-[#5CA2D5]/20"
                     />
                 </div>
 
@@ -189,7 +191,7 @@ export default function PetEditar() {
                     <div>
                         <label
                             htmlFor="idade"
-                            className="mb-1 block text-sm font-medium text-gray-700"
+                            className="mb-1 block text-sm font-semibold text-[#705570]"
                         >
                             Idade
                         </label>
@@ -201,14 +203,14 @@ export default function PetEditar() {
                             min="0"
                             value={formulario.idade}
                             onChange={handleChange}
-                            className="w-full rounded-lg border border-gray-300 px-4 py-2 outline-none focus:border-blue-500"
+                            className="w-full rounded-lg border border-[#E8DDE8] bg-white px-4 py-2.5 text-[#514653] outline-none transition placeholder:text-gray-400 focus:border-[#5CA2D5] focus:ring-2 focus:ring-[#5CA2D5]/20"
                         />
                     </div>
 
                     <div>
                         <label
                             htmlFor="peso"
-                            className="mb-1 block text-sm font-medium text-gray-700"
+                            className="mb-1 block text-sm font-semibold text-[#705570]"
                         >
                             Peso (kg)
                         </label>
@@ -221,7 +223,7 @@ export default function PetEditar() {
                             step="0.01"
                             value={formulario.peso}
                             onChange={handleChange}
-                            className="w-full rounded-lg border border-gray-300 px-4 py-2 outline-none focus:border-blue-500"
+                            className="w-full rounded-lg border border-[#E8DDE8] bg-white px-4 py-2.5 text-[#514653] outline-none transition placeholder:text-gray-400 focus:border-[#5CA2D5] focus:ring-2 focus:ring-[#5CA2D5]/20"
                         />
                     </div>
 
@@ -230,7 +232,7 @@ export default function PetEditar() {
                 <div>
                     <label
                         htmlFor="porte"
-                        className="mb-1 block text-sm font-medium text-gray-700"
+                        className="mb-1 block text-sm font-semibold text-[#705570]"
                     >
                         Porte
                     </label>
@@ -240,7 +242,7 @@ export default function PetEditar() {
                         name="porte"
                         value={formulario.porte}
                         onChange={handleChange}
-                        className="w-full rounded-lg border border-gray-300 px-4 py-2 outline-none focus:border-blue-500"
+                        className="w-full rounded-lg border border-[#E8DDE8] bg-white px-4 py-2.5 text-[#514653] outline-none transition placeholder:text-gray-400 focus:border-[#5CA2D5] focus:ring-2 focus:ring-[#5CA2D5]/20"
                     >
                         <option value="">
                             Selecione o porte
@@ -263,7 +265,7 @@ export default function PetEditar() {
                 <div>
                     <label
                         htmlFor="sexo"
-                        className="mb-1 block text-sm font-medium text-gray-700"
+                        className="mb-1 block text-sm font-semibold text-[#705570]"
                     >
                         Sexo
                     </label>
@@ -273,7 +275,7 @@ export default function PetEditar() {
                         name="sexo"
                         value={formulario.sexo}
                         onChange={handleChange}
-                        className="w-full rounded-lg border border-gray-300 px-4 py-2 outline-none focus:border-blue-500"
+                        className="w-full rounded-lg border border-[#E8DDE8] bg-white px-4 py-2.5 text-[#514653] outline-none transition placeholder:text-gray-400 focus:border-[#5CA2D5] focus:ring-2 focus:ring-[#5CA2D5]/20"
                     >
                         <option value="">
                             Selecione o sexo
@@ -296,10 +298,10 @@ export default function PetEditar() {
                         name="castrado"
                         checked={formulario.castrado}
                         onChange={handleChange}
-                        className="h-4 w-4"
+                        className="h-4 w-4 accent-[#b670b0]"
                     />
 
-                    <span className="text-sm font-medium text-gray-700">
+                    <span className="text-sm font-semibold text-[#945d94]">
                         Pet castrado
                     </span>
 
@@ -308,7 +310,7 @@ export default function PetEditar() {
                 <div>
                     <label
                         htmlFor="descricao"
-                        className="mb-1 block text-sm font-medium text-gray-700"
+                        className="mb-1 block text-sm font-semibold text-[#705570]"
                     >
                         Descrição
                     </label>
@@ -327,7 +329,7 @@ export default function PetEditar() {
 
                     <Link
                         to={`/pets/${id}`}
-                        className="rounded-lg border border-gray-300 px-5 py-2 font-medium text-gray-700 transition hover:bg-gray-50"
+                        className="rounded-lg border border-[#E8DDE8] bg-white px-5 py-2.5 font-semibold text-[#705570] transition hover:bg-[#F5EFF5]"
                     >
                         Cancelar
                     </Link>
@@ -335,7 +337,7 @@ export default function PetEditar() {
                     <button
                         type="submit"
                         disabled={salvando}
-                        className="rounded-lg bg-blue-600 px-5 py-2 font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="rounded-lg bg-[#38afe6] px-5 py-2.5 font-semibold text-white transition hover:bg-[#4090C9] disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         {salvando
                             ? "Salvando..."

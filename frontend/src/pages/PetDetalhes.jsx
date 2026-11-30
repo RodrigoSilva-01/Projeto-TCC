@@ -1,7 +1,6 @@
-
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Pencil, Trash2, PawPrint, HeartPulse, Utensils, CalendarClock, Sparkles, ShieldCheck, ChevronRight, LoaderCircle, Info } from "lucide-react";
+import { ArrowLeft, Pencil, Trash2, PawPrint, HeartPulse, Utensils, CalendarClock, Sparkles, ShieldCheck, ChevronRight, LoaderCircle, Info, Phone } from "lucide-react";
 
 import {
     buscarPetPorId,
@@ -16,19 +15,19 @@ import { buscarComportamentoPet } from "../services/comportamentoPetService";
 import { buscarEmergenciaPet } from "../services/emergenciaPetService";
 
 const botaoPrimario =
-    "inline-flex items-center justify-center gap-2 rounded-xl bg-[#1B3347] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#29465D] disabled:cursor-not-allowed disabled:opacity-50";
+    "inline-flex items-center justify-center gap-2 rounded-xl bg-[#947091] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#705570] disabled:cursor-not-allowed disabled:opacity-50";
 
 const botaoSecundario =
-    "inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50";
+    "inline-flex items-center justify-center gap-2 rounded-xl border border-[#E8DDE8] bg-white px-4 py-2.5 text-sm font-semibold text-[#705570] transition hover:bg-[#F5EFF5] disabled:cursor-not-allowed disabled:opacity-50";
 
 function Campo({ titulo, valor }) {
     return (
-        <div className="min-w-0 rounded-xl bg-gray-50 p-4">
-            <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-500">
+        <div className="min-w-0 rounded-xl bg-[#FAF7FA] p-4">
+            <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-[#947091]">
                 {titulo}
             </p>
 
-            <div className="break-words text-sm leading-6 text-gray-800">
+            <div className="wrap-break-word text-sm leading-6 text-[#514653]">
                 {valor ?? "Não informado"}
             </div>
         </div>
@@ -42,7 +41,7 @@ function ValorBooleano({
 }) {
     if (valor === null || valor === undefined) {
         return (
-            <span className="text-gray-500">
+            <span className="text-[#947091]">
                 Não informado
             </span>
         );
@@ -52,7 +51,7 @@ function ValorBooleano({
         <span
             className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${valor
                     ? "bg-green-50 text-green-700"
-                    : "bg-gray-100 text-gray-600"
+                    : "bg-[#F5EFF5] text-gray-600"
                 }`}
         >
             {valor ? verdadeiro : falso}
@@ -73,20 +72,20 @@ function Secao({
     return (
         <section
             id={id}
-            className="scroll-mt-6 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6"
+            className="scroll-mt-6 rounded-2xl border border-[#E8DDE8] bg-white p-5 shadow-sm sm:p-6"
         >
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-[#1B3347]">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F5EFF5] text-[#705570]">
                         <Icone size={22} />
                     </div>
 
                     <div>
-                        <h2 className="text-lg font-bold text-gray-900">
+                        <h2 className="text-lg font-bold text-[#705570]">
                             {titulo}
                         </h2>
 
-                        <p className="mt-1 text-sm text-gray-500">
+                        <p className="mt-1 text-sm text-[#514653]">
                             {descricao}
                         </p>
                     </div>
@@ -116,7 +115,7 @@ function Secao({
                     children
                 ) : (
                     <div className="rounded-xl border border-dashed border-gray-300 px-4 py-6 text-center">
-                        <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-500">
+                        <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-[#F5EFF5] text-gray-500">
                             <Info size={20} />
                         </div>
 
@@ -126,7 +125,7 @@ function Secao({
 
                         <Link
                             to={caminho}
-                            className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-[#1B3347] hover:underline"
+                            className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-[#705570] hover:underline"
                         >
                             Adicionar informações
                             <ChevronRight size={16} />
@@ -408,11 +407,11 @@ export default function PetDetalhes() {
 
     if (carregando) {
         return (
-            <main className="min-h-full bg-gray-50 p-5 sm:p-8">
+            <main className="min-h-full bg-[#FAF7FA] p-5 sm:p-8">
                 <div className="flex items-center gap-3 text-gray-600">
                     <LoaderCircle
                         size={22}
-                        className="animate-spin text-[#1B3347]"
+                        className="animate-spin text-[#a36e9f]"
                     />
                     Carregando informações do pet...
                 </div>
@@ -424,7 +423,7 @@ export default function PetDetalhes() {
         return (
             <main className="min-h-full bg-gray-50 p-5 sm:p-8">
                 <div className="mx-auto max-w-3xl rounded-2xl border border-gray-200 bg-white p-8">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gray-100 text-[#1B3347]">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#F5EFF5] text-[#705570]">
                         <PawPrint size={25} />
                     </div>
 
@@ -453,7 +452,7 @@ export default function PetDetalhes() {
             <div className="mx-auto max-w-6xl space-y-6">
                 <Link
                     to="/pets"
-                    className="inline-flex items-center gap-2 text-sm font-semibold text-gray-600 transition hover:text-[#1B3347]"
+                    className="inline-flex items-center gap-2 text-sm font-semibold text-gray-600 transition hover:text-[#705570]"
                 >
                     <ArrowLeft size={17} />
                     Voltar para meus pets
@@ -470,7 +469,7 @@ export default function PetDetalhes() {
 
                 {/* Cabeçalho e dados principais */}
                 <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-                    <div className="bg-[#1B3347] p-6 text-white sm:p-8">
+                    <div className="bg-[#a86ca3] p-6 text-white sm:p-8">
                         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                             <div className="flex items-center gap-4">
                                 <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/10">
@@ -495,8 +494,7 @@ export default function PetDetalhes() {
                             <div className="flex flex-wrap gap-2">
                                 <Link
                                     to={`/pets/${pet.id}/editar`}
-                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-[#1B3347] transition hover:bg-gray-100"
-                                >
+                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-[#705570] transition hover:bg-[#F5EFF5]">
                                     <Pencil size={16} />
                                     Editar pet
                                 </Link>
@@ -568,7 +566,7 @@ export default function PetDetalhes() {
 
                 {/* Navegação rápida */}
                 <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
-                    <h2 className="font-bold text-gray-900">
+                    <h2 className="font-bold text-[#705570]">
                         Informações e cuidados
                     </h2>
 
@@ -584,7 +582,7 @@ export default function PetDetalhes() {
                             <a
                                 key={secaoId}
                                 href={`#${secaoId}`}
-                                className="flex items-center justify-center gap-2 rounded-xl border border-gray-200 px-3 py-3 text-sm font-medium text-gray-700 transition hover:border-[#1B3347] hover:bg-gray-50 hover:text-[#1B3347] focus:outline-none focus:ring-2 focus:ring-[#1B3347]"
+                                className="flex items-center justify-center gap-2 rounded-xl border border-[#E8DDE8] px-3 py-3 text-sm font-medium text-[#514653] transition border-[#E8DDE8]  hover:border-[#5CA2D5] hover:bg-[#EFF6FB] hover:text-[#705570]"
                             >
                                 <Icone size={17} />
                                 <span>{nome}</span>
@@ -924,7 +922,7 @@ export default function PetDetalhes() {
                                 emergencia?.telefone_contato ? (
                                     <a
                                         href={`tel:${emergencia.telefone_contato}`}
-                                        className="inline-flex items-center gap-2 font-semibold text-[#1B3347] hover:underline"
+                                        className="inline-flex items-center gap-2 font-semibold text-[#705570] hover:underline"
                                     >
                                         <Phone size={15} />
                                         {emergencia.telefone_contato}
@@ -946,7 +944,7 @@ export default function PetDetalhes() {
                                 emergencia?.telefone_veterinario ? (
                                     <a
                                         href={`tel:${emergencia.telefone_veterinario}`}
-                                        className="inline-flex items-center gap-2 font-semibold text-[#1B3347] hover:underline"
+                                        className="inline-flex items-center gap-2 font-semibold text-[#705570] hover:underline"
                                     >
                                         <Phone size={15} />
                                         {emergencia.telefone_veterinario}

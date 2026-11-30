@@ -24,14 +24,11 @@ import Agendamentos from "./pages/Agendamentos";
 import Historico from "./pages/Historico";
 import Perfil from "./pages/Perfil";
 
-
-import TesteAdaptacao from "./TesteAdaptacao";
-
-
 import DashboardAdmin from "./pages/DashboardAdmin";
 import AgendamentosAdmin from "./pages/AgendamentosAdmin";
 import ConfiguracoesEmpresa from "./pages/ConfiguracoesEmpresa";
 import AdaptacoesAdmin from "./pages/AdaptacoesAdmin";
+import Financeiro from "./pages/Financeiro";
 
 function App() {
   return (
@@ -151,12 +148,13 @@ function App() {
             }
           />
 
-          {/* Rota temporária para testar adaptações */}
           <Route
-            path="/teste-adaptacao"
+            path="/admin/financeiro"
             element={
               <ProtectedRoute>
-                <TesteAdaptacao />
+                <EquipeRoute>
+                  <Financeiro />
+                </EquipeRoute>
               </ProtectedRoute>
             }
           />

@@ -1,24 +1,21 @@
 
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { buscarRotinaPet, salvarRotinaPet} from "../services/rotinaPetService";
+import { ArrowLeft } from "lucide-react";
 
-import {
-    buscarRotinaPet,
-    salvarRotinaPet,
-} from "../services/rotinaPetService";
-
-const COR_PRINCIPAL = "#1B3347";
+const COR_PRINCIPAL = "#a86ca3";
 
 function CampoBooleano({ titulo, descricao, valor, onChange }) {
     return (
         <div className="space-y-3">
             <div>
-                <p className="text-sm font-semibold text-gray-800">
+                <p className="text-sm font-semibold text-[#705570]">
                     {titulo}
                 </p>
 
                 {descricao && (
-                    <p className="mt-1 text-sm text-gray-500">
+                    <p className="mt-1 text-sm text-[#523557]">
                         {descricao}
                     </p>
                 )}
@@ -30,8 +27,8 @@ function CampoBooleano({ titulo, descricao, valor, onChange }) {
                     aria-pressed={valor === true}
                     onClick={() => onChange(true)}
                     className={`rounded-xl border px-4 py-3 text-sm font-semibold transition ${valor === true
-                            ? "border-emerald-600 bg-emerald-50 text-emerald-800 ring-2 ring-emerald-100"
-                            : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
+                            ? "border-[#947091] bg-[#F5EFF5] text-[#705570] ring-2 ring-[#E8DDE8]"
+                            : "border-[#E8DDE8] bg-white text-[#514653] hover:border-[#5CA2D5] hover:bg-[#EFF6FB]"
                         }`}
                 >
                     Sim
@@ -42,8 +39,8 @@ function CampoBooleano({ titulo, descricao, valor, onChange }) {
                     aria-pressed={valor === false}
                     onClick={() => onChange(false)}
                     className={`rounded-xl border px-4 py-3 text-sm font-semibold transition ${valor === false
-                            ? "border-gray-500 bg-gray-100 text-gray-800 ring-2 ring-gray-200"
-                            : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
+                            ? "border-[#947091] bg-[#F5EFF5] text-[#705570] ring-2 ring-[#E8DDE8]"
+                            : "border-[#E8DDE8] bg-white text-[#514653] hover:border-[#5CA2D5] hover:bg-[#EFF6FB]"
                         }`}
                 >
                     Não
@@ -55,14 +52,14 @@ function CampoBooleano({ titulo, descricao, valor, onChange }) {
 
 function SecaoFormulario({ titulo, descricao, children }) {
     return (
-        <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
-            <div className="mb-5 border-b border-gray-100 pb-4">
-                <h2 className="text-lg font-bold text-gray-900">
+        <section className="rounded-2xl border border-[#E8DDE8] bg-white p-5 shadow-sm sm:p-6">
+            <div className="mb-5 border-b border-[#E8DDE8] pb-4">
+                <h2 className="text-lg font-bold text-[#705570]">
                     {titulo}
                 </h2>
 
                 {descricao && (
-                    <p className="mt-1 text-sm leading-6 text-gray-500">
+                    <p className="mt-1 text-sm leading-6 text-[#523557]">
                         {descricao}
                     </p>
                 )}
@@ -84,7 +81,7 @@ function CampoTexto({
         <div className="space-y-2">
             <label
                 htmlFor={name}
-                className="block text-sm font-semibold text-gray-700"
+                className="block text-sm font-semibold text-[#705570]"
             >
                 {label}
             </label>
@@ -96,7 +93,7 @@ function CampoTexto({
                 value={value}
                 onChange={onChange}
                 placeholder={placeholder}
-                className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-[#1B3347] focus:ring-2 focus:ring-[#1B3347]/10"
+                className="w-full rounded-xl border border-[#E8DDE8] bg-white px-4 py-3 text-sm text-[#514653] outline-none transition placeholder:text-gray-400 focus:border-[#5CA2D5] focus:ring-2 focus:ring-[#5CA2D5]/20"
             />
         </div>
     );
@@ -260,9 +257,9 @@ export default function RotinaPet() {
         return (
             <div className="flex min-h-[60vh] items-center justify-center p-6">
                 <div className="flex flex-col items-center gap-3">
-                    <div className="h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-[#1B3347]" />
+                    <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#E8DDE8] border-t-[#947091]" />
 
-                    <p className="text-sm font-medium text-gray-500">
+                    <p className="text-sm font-medium text-[#514653]">
                         Carregando informações da rotina...
                     </p>
                 </div>
@@ -271,16 +268,15 @@ export default function RotinaPet() {
     }
 
     return (
-        <div className="min-h-screen bg-gray-50/80 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <div className="min-h-screen bg-[#FAF7FA] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
             <div className="mx-auto max-w-4xl">
                 {/* Cabeçalho */}
                 <header className="mb-8">
                     <button
                         type="button"
                         onClick={voltarParaPet}
-                        className="mb-5 inline-flex items-center gap-2 rounded-lg text-sm font-semibold text-gray-600 transition hover:text-[#1B3347] focus:outline-none focus:ring-2 focus:ring-[#1B3347]/20"
-                    >
-                        <span aria-hidden="true">←</span>
+                        className="inline-flex items-center mb-5 gap-2 text-sm font-semibold text-[#58ace7] transition hover:text-[#2f86c4]">
+                        <ArrowLeft size={17} />
                         Voltar para os detalhes do pet
                     </button>
 
@@ -393,21 +389,20 @@ export default function RotinaPet() {
                     </SecaoFormulario>
 
                     {/* Botões */}
-                    <div className="flex flex-col-reverse gap-3 border-t border-gray-200 pt-5 sm:flex-row sm:justify-end">
+                    <div className="flex flex-col-reverse gap-3 border-t border-[#E8DDE8] pt-5 sm:flex-row sm:justify-end">
                         <button
                             type="button"
                             onClick={voltarParaPet}
                             disabled={salvando}
-                            className="rounded-xl border border-gray-300 bg-white px-6 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
-                        >
+                            className="rounded-xl border border-[#E8DDE8] bg-white px-6 py-3 text-sm font-semibold text-[#705570] transition hover:bg-[#F5EFF5] disabled:cursor-not-allowed disabled:opacity-50">
+
                             Cancelar
                         </button>
 
                         <button
                             type="submit"
                             disabled={salvando}
-                            className="inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
-                            style={{ backgroundColor: COR_PRINCIPAL }}
+                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#5CA2D5] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#4389BC] disabled:cursor-not-allowed disabled:opacity-60"
                         >
                             {salvando && (
                                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />

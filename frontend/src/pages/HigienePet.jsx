@@ -1,13 +1,10 @@
 
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { buscarHigienePet, salvarHigienePet } from "../services/higienePetService";
+import {ArrowLeft} from "lucide-react"
 
-import {
-    buscarHigienePet,
-    salvarHigienePet,
-} from "../services/higienePetService";
-
-const COR_PRINCIPAL = "#1B3347";
+const COR_PRINCIPAL = "#a86ca3";
 
 function criarFormularioInicial() {
     return {
@@ -19,9 +16,9 @@ function criarFormularioInicial() {
 
 function SecaoFormulario({ titulo, descricao, children }) {
     return (
-        <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
-            <div className="mb-5 border-b border-gray-100 pb-4">
-                <h2 className="text-lg font-bold text-gray-900">
+        <section className="rounded-2xl border border-[#E8DDE8] bg-white p-5 shadow-sm sm:p-6">
+            <div className="mb-5 border-b border-[#E8DDE8] pb-4">
+                <h2 className="text-lg font-bold text-[#705570]">
                     {titulo}
                 </h2>
 
@@ -48,7 +45,7 @@ function CampoTexto({
         <div className="space-y-2">
             <label
                 htmlFor={name}
-                className="block text-sm font-semibold text-gray-700"
+                className="block text-sm font-semibold text-[#705570]"
             >
                 {label}
             </label>
@@ -60,8 +57,7 @@ function CampoTexto({
                 value={value}
                 onChange={onChange}
                 placeholder={placeholder}
-                className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-[#1B3347] focus:ring-2 focus:ring-[#1B3347]/10"
-            />
+                className="w-full rounded-xl border border-[#E8DDE8] bg-white px-4 py-3 text-sm text-[#514653] outline-none transition placeholder:text-gray-400 focus:border-[#5CA2D5] focus:ring-2 focus:ring-[#5CA2D5]/20"/>
         </div>
     );
 }
@@ -78,7 +74,7 @@ function CampoAreaTexto({
         <div className="space-y-2">
             <label
                 htmlFor={name}
-                className="block text-sm font-semibold text-gray-700"
+                className="block text-sm font-semibold text-[#705570]"
             >
                 {label}
             </label>
@@ -90,8 +86,7 @@ function CampoAreaTexto({
                 onChange={onChange}
                 rows={rows}
                 placeholder={placeholder}
-                className="w-full resize-y rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm leading-6 text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-[#1B3347] focus:ring-2 focus:ring-[#1B3347]/10"
-            />
+                className="w-full resize-y rounded-xl border border-[#E8DDE8] bg-white px-4 py-3 text-sm leading-6 text-[#514653] outline-none transition placeholder:text-gray-400 focus:border-[#5CA2D5] focus:ring-2 focus:ring-[#5CA2D5]/20"/>
         </div>
     );
 }
@@ -209,9 +204,9 @@ export default function HigienePet() {
         return (
             <div className="flex min-h-[60vh] items-center justify-center p-6">
                 <div className="flex flex-col items-center gap-3">
-                    <div className="h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-[#1B3347]" />
+                    <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#E8DDE8] border-t-[#947091]"/>
 
-                    <p className="text-sm font-medium text-gray-500">
+                    <p className="text-sm font-medium text-[#514653]">
                         Carregando informações de higiene...
                     </p>
                 </div>
@@ -220,16 +215,15 @@ export default function HigienePet() {
     }
 
     return (
-        <div className="min-h-screen bg-gray-50/80 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <div className="min-h-screen bg-[#FAF7FA] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
             <div className="mx-auto max-w-4xl">
                 {/* Cabeçalho */}
                 <header className="mb-8">
                     <button
                         type="button"
                         onClick={voltarParaPet}
-                        className="mb-5 inline-flex items-center gap-2 rounded-lg text-sm font-semibold text-gray-600 transition hover:text-[#1B3347] focus:outline-none focus:ring-2 focus:ring-[#1B3347]/20"
-                    >
-                        <span aria-hidden="true">←</span>
+                        className="inline-flex items-center mb-5 gap-2 text-sm font-semibold text-[#58ace7] transition hover:text-[#2f86c4]">
+                        <ArrowLeft size={17} />
                         Voltar para os detalhes do pet
                     </button>
 
@@ -286,7 +280,7 @@ export default function HigienePet() {
                             placeholder="Ex.: Uma vez por semana"
                         />
 
-                        <p className="mt-2 text-xs leading-5 text-gray-500">
+                        <p className="mt-2 text-xs leading-5 text-[#514653]">
                             Você também pode informar se o banho é
                             realizado em casa ou em um pet shop.
                         </p>
@@ -328,18 +322,14 @@ export default function HigienePet() {
                             type="button"
                             onClick={voltarParaPet}
                             disabled={salvando}
-                            className="rounded-xl border border-gray-300 bg-white px-6 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
-                        >
+                            className="rounded-xl border border-[#E8DDE8] bg-white px-6 py-3 text-sm font-semibold text-[#705570] transition hover:bg-[#F5EFF5] disabled:cursor-not-allowed disabled:opacity-50">
                             Cancelar
                         </button>
 
                         <button
                             type="submit"
                             disabled={salvando}
-                            className="inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
-                            style={{
-                                backgroundColor: COR_PRINCIPAL,
-                            }}
+                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#5CA2D5] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#4389BC] disabled:cursor-not-allowed disabled:opacity-60"
                         >
                             {salvando && (
                                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />

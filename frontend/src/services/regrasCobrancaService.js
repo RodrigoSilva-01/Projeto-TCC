@@ -1,10 +1,4 @@
-
 import { supabase } from "../lib/supabase";
-
-// =====================================================
-// CONFIGURAÇÕES GERAIS DE COBRANÇA
-// Tabela: configuracoes_empresa
-// =====================================================
 
 // Busca as configurações gerais de cobrança da empresa.
 export async function buscarRegrasCobranca(empresaId) {
@@ -247,3 +241,62 @@ export async function salvarRegraCobrancaServico(empresaId, regra) {
 
     return salvo;
 }
+
+
+// Busca todos os serviços cadastrados para a empresa.
+export async function buscarServicosEmpresa(empresaId) {
+    if (!empresaId) {
+        throw new Error("O ID da empresa é obrigatório.");
+    }
+
+    const { data, error } = await supabase
+        .from("servicos")
+        .select("id, nome, tipo, descricao, preco, forma_cobranca, ativo")
+        .eq("empresa_id", empresaId)
+        .order("nome", { ascending: true });
+
+    if (error) {
+        throw new Error(
+            `Erro ao buscar serviços: ${error.message}`
+        );
+    }
+
+    return data ?? [];
+}
+
+// Atualiza o preço de um serviço.
+export async function atualizarPrecoServico(
+    empresaId,
+    servicoId,
+    novoPreco
+) {
+    if (!empresaId || !servicoId) {
+        throw new Error("A empresa e o serviço são obrigatórios.");
+    }
+
+    const preco = Number(novoPreco);
+
+    if (!Number.isFinite(preco) || preco < 0) {
+        throw new Error("Informe um preço válido, maior ou igual a zero.");
+    }
+
+    const { data, error } = await supabase
+        .from("servicos")
+        .update({
+            preco: preco,
+            updated_at: new Date().toISOString(),
+        })
+        .eq("id", servicoId)
+        .eq("empresa_id", empresaId)
+        .select("id, nome, preco")
+        .single();
+
+    if (error) {
+        throw new Error(
+            `Erro ao atualizar preço do serviço: ${error.message}`
+        );
+    }
+
+    return data;
+}
+

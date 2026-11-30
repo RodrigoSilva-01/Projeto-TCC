@@ -1,12 +1,11 @@
-
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
-import { buscarServicos, buscarPets, criarAgendamento } from "../services/agendamentoService";
-
+import { buscarServicos, buscarPets, criarAgendamento, verificarAdaptacaoConcluidaEPaga} from "../services/agendamentoService";
+import { ArrowLeft } from "lucide-react";
 const CORES = {
-    principal: "#1B3347",
-    fundo: "#F4F7FA",
+    principal: "#947091",
+    fundo: "#FAF7FA",
 };
 
 const formularioInicial = {
@@ -16,8 +15,6 @@ const formularioInicial = {
     horario_inicio: "",
     data_fim: "",
     horario_fim: "",
-    primeira_hospedagem: false,
-    adaptacao_realizada: false,
     observacoes: "",
 };
 
@@ -116,7 +113,7 @@ function Campo({
         <div>
             <label
                 htmlFor={id}
-                className="mb-2 block text-sm font-semibold text-gray-700"
+                className="mb-2 block text-sm font-semibold text-[#705570]"
             >
                 {label}
                 {required && <span className="ml-1 text-red-500">*</span>}
@@ -135,27 +132,24 @@ function Campo({
                     min={min}
                     max={max}
                     placeholder={placeholder}
-                    className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-[#1B3347] focus:ring-4 focus:ring-[#1B3347]/10"
-                />
+                    className="w-full rounded-xl border border-[#E8DDE8] bg-white px-4 py-3 text-sm text-[#514653] outline-none transition placeholder:text-gray-400 focus:border-[#5CA2D5] focus:ring-2 focus:ring-[#5CA2D5]/20"/>
             )}
         </div>
     );
 }
 
-function Secao({ icone, titulo, descricao, children }) {
+function Secao({ titulo, descricao, children }) {
     return (
-        <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-7">
+        <section className="rounded-2xl border border-[#E8DDE8] bg-white p-5 shadow-sm sm:p-7">
             <div className="mb-6 flex items-start gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#1B3347]/5 text-xl">
-                    {icone}
-                </div>
+                
 
                 <div>
-                    <h2 className="text-lg font-bold text-gray-800">
+                    <h2 className="text-lg font-bold text-[#705570]">
                         {titulo}
                     </h2>
 
-                    <p className="mt-1 text-sm leading-6 text-gray-500">
+                    <p className="mt-1 text-sm leading-6 text-[#514653]">
                         {descricao}
                     </p>
                 </div>
@@ -178,7 +172,6 @@ export default function Agendamentos() {
     const [empresaId, setEmpresaId] = useState(null);
 
     const [configuracoes, setConfiguracoes] = useState({
-        valor_adaptacao: 50,
         percentual_sinal: 30,
         sinal_obrigatorio: true,
     });
@@ -188,6 +181,9 @@ export default function Agendamentos() {
     const [carregando, setCarregando] = useState(true);
     const [salvando, setSalvando] = useState(false);
     const [erro, setErro] = useState("");
+
+    const [adaptacaoConcluidaEPaga, setAdaptacaoConcluidaEPaga] = useState(false);
+    const [verificandoAdaptacao, setVerificandoAdaptacao] = useState(false);
 
     useEffect(() => {
         let ativo = true;
@@ -262,9 +258,7 @@ export default function Agendamentos() {
                     buscarPets(usuario.id),
                     supabase
                         .from("configuracoes_empresa")
-                        .select(
-                            "valor_adaptacao, percentual_sinal, sinal_obrigatorio"
-                        )
+                        .select("percentual_sinal, sinal_obrigatorio")
                         .eq("empresa_id", vinculo.empresa_id)
                         .maybeSingle(),
                 ]);
@@ -314,6 +308,7 @@ export default function Agendamentos() {
         };
     }, []);
 
+
     function handleChange(event) {
         const { name, value, type, checked } = event.target;
 
@@ -352,6 +347,48 @@ export default function Agendamentos() {
         );
     }, [servicoSelecionado]);
 
+    useEffect(() => {
+        let ativo = true;
+
+        async function verificarAdaptacao() {
+            // Não precisa consultar se não for hospedagem ou não houver pet selecionado.
+            if (!ehHospedagem || !formulario.pet_id) {
+                setAdaptacaoConcluidaEPaga(false);
+                setVerificandoAdaptacao(false);
+                return;
+            }
+
+            try {
+                setVerificandoAdaptacao(true);
+
+                const resultado = await verificarAdaptacaoConcluidaEPaga(
+                    formulario.pet_id
+                );
+
+                if (ativo) {
+                    setAdaptacaoConcluidaEPaga(resultado);
+                }
+            } catch (error) {
+                console.error("Erro ao verificar adaptação:", error);
+
+                if (ativo) {
+                    // Sem conseguir confirmar, não consideramos a adaptação liberada.
+                    setAdaptacaoConcluidaEPaga(false);
+                }
+            } finally {
+                if (ativo) {
+                    setVerificandoAdaptacao(false);
+                }
+            }
+        }
+
+        verificarAdaptacao();
+
+        return () => {
+            ativo = false;
+        };
+    }, [ehHospedagem, formulario.pet_id]);
+
     const quantidade = calcularQuantidade(
         formulario,
         servicoSelecionado?.forma_cobranca
@@ -361,21 +398,15 @@ export default function Agendamentos() {
 
     const valorServico = valorUnitario * quantidade;
 
-    const precisaAdaptacao =
-        ehHospedagem &&
-        formulario.primeira_hospedagem &&
-        !formulario.adaptacao_realizada;
+    // O total considera somente o serviço selecionado.
+    const valorTotal = valorServico;
 
-    const valorAdaptacao = precisaAdaptacao
-        ? Number(configuracoes.valor_adaptacao || 0)
-        : 0;
-
-    const valorTotal = valorServico + valorAdaptacao;
-
-    const valorSinal = ehHospedagem
-        ? valorTotal *
-        (Number(configuracoes.percentual_sinal ?? 30) / 100)
-        : 0;
+    // A adaptação é cobrada separadamente pela equipe.
+    const valorSinal =
+        ehHospedagem && configuracoes.sinal_obrigatorio
+            ? valorServico *
+            (Number(configuracoes.percentual_sinal ?? 30) / 100)
+            : 0;
 
     const dataMinimaFim =
         formulario.data_inicio || obterDataLocal();
@@ -403,14 +434,6 @@ export default function Agendamentos() {
             return;
         }
 
-        if (ehHospedagem && formulario.primeira_hospedagem &&
-            !formulario.adaptacao_realizada) {
-            setErro(
-                "Esta é a primeira hospedagem e a adaptação ainda não foi realizada. Entre em contato com a equipe para combinar a adaptação antes de confirmar a hospedagem."
-            );
-            return;
-        }
-
         setSalvando(true);
 
         try {
@@ -433,12 +456,6 @@ export default function Agendamentos() {
                     ehHospedagem && configuracoes.sinal_obrigatorio
                         ? valorSinal
                         : 0,
-
-                primeira_hospedagem:
-                    ehHospedagem && formulario.primeira_hospedagem,
-
-                adaptacao_realizada:
-                    ehHospedagem && formulario.adaptacao_realizada,
 
                 observacoes: formulario.observacoes.trim() || null,
             });
@@ -464,14 +481,11 @@ export default function Agendamentos() {
 
     if (carregando) {
         return (
-            <main
-                className="flex min-h-[60vh] items-center justify-center p-6"
-                style={{ backgroundColor: CORES.fundo }}
-            >
+            <main className="flex min-h-[60vh] items-center justify-center bg-[#FAF7FA] p-6">
                 <div className="flex flex-col items-center gap-3">
-                    <div className="h-9 w-9 animate-spin rounded-full border-4 border-gray-200 border-t-[#1B3347]" />
+                    <div className="h-9 w-9 animate-spin rounded-full border-4 border-[#E8DDE8] border-t-[#947091]" />
 
-                    <p className="text-sm text-gray-500">
+                    <p className="text-sm text-[#514653]">
                         Carregando serviços e pets...
                     </p>
                 </div>
@@ -481,14 +495,11 @@ export default function Agendamentos() {
 
     if (erro && !servicos.length && !pets.length) {
         return (
-            <main
-                className="flex min-h-[60vh] items-center justify-center px-4 py-8"
-                style={{ backgroundColor: CORES.fundo }}
-            >
+            <main className="flex min-h-[60vh] items-center justify-center bg-[#FAF7FA] px-4 py-8">
                 <div className="w-full max-w-lg rounded-2xl border border-red-100 bg-white p-6 shadow-sm">
                     <div className="text-3xl">⚠️</div>
 
-                    <h1 className="mt-3 text-xl font-bold text-gray-800">
+                    <h1 className="mt-3 text-xl font-bold text-[#705570]">
                         Não foi possível carregar os dados
                     </h1>
 
@@ -499,7 +510,7 @@ export default function Agendamentos() {
                     <button
                         type="button"
                         onClick={() => window.location.reload()}
-                        className="mt-5 rounded-xl bg-[#1B3347] px-5 py-3 text-sm font-semibold text-white hover:bg-[#27465F]"
+                        className="mt-5 rounded-xl bg-[#947091] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#705570]"
                     >
                         Tentar novamente
                     </button>
@@ -509,23 +520,17 @@ export default function Agendamentos() {
     }
 
     return (
-        <main
-            className="min-h-screen px-4 py-6 sm:px-6 lg:px-8"
-            style={{ backgroundColor: CORES.fundo }}
-        >
+        <main className="min-h-screen bg-[#FAF7FA] px-4 py-6 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-4xl">
                 <Link
                     to="/"
-                    className="inline-flex items-center gap-2 text-sm font-medium text-gray-600 transition hover:text-[#1B3347]"
-                >
-                    <span aria-hidden="true">←</span>
+                    className="inline-flex items-center gap-2 text-sm font-semibold text-[#58ace7] transition hover:text-[#2f86c4]">
+                    <ArrowLeft size={17} />
                     Voltar ao início
                 </Link>
 
                 <header
-                    className="mt-5 rounded-2xl p-6 text-white shadow-sm sm:p-8"
-                    style={{ backgroundColor: CORES.principal }}
-                >
+                    className="mt-5 rounded-2xl bg-[#a86ca3] p-6 text-white shadow-sm sm:p-8">
                     <p className="text-xs font-semibold uppercase tracking-widest text-white/60">
                         CasaPet104
                     </p>
@@ -564,7 +569,7 @@ export default function Agendamentos() {
                         Você ainda não tem pets cadastrados.{" "}
                         <Link
                             to="/pets"
-                            className="font-semibold underline"
+                            className="font-semibold text-[#947091] underline transition hover:text-[#705570]"
                         >
                             Cadastrar pet
                         </Link>
@@ -590,8 +595,7 @@ export default function Agendamentos() {
                                 value={formulario.servico_id}
                                 onChange={handleChange}
                                 required
-                                className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-800 outline-none focus:border-[#1B3347] focus:ring-4 focus:ring-[#1B3347]/10"
-                            >
+                                className="w-full rounded-xl border border-[#E8DDE8] bg-white px-4 py-3 text-sm text-[#514653] outline-none transition focus:border-[#5CA2D5] focus:ring-2 focus:ring-[#5CA2D5]/20">
                                 <option value="" disabled>
                                     Selecione um serviço
                                 </option>
@@ -624,7 +628,7 @@ export default function Agendamentos() {
                                 value={formulario.pet_id}
                                 onChange={handleChange}
                                 required
-                                className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-800 outline-none focus:border-[#1B3347] focus:ring-4 focus:ring-[#1B3347]/10"
+                                className="w-full rounded-xl border border-[#E8DDE8] bg-white px-4 py-3 text-sm text-[#514653] outline-none transition focus:border-[#5CA2D5] focus:ring-2 focus:ring-[#5CA2D5]/10"
                             >
                                 <option value="" disabled>
                                     Selecione um pet
@@ -640,16 +644,16 @@ export default function Agendamentos() {
                         </Campo>
 
                         {petSelecionado && (
-                            <div className="rounded-xl bg-[#1B3347]/5 p-4 sm:col-span-2">
-                                <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                            <div className="rounded-xl border border-[#E8DDE8] bg-[#F5EFF5] p-4 sm:col-span-2">
+                                <p className="text-xs font-semibold uppercase tracking-wide text-[#947091]">
                                     Pet selecionado
                                 </p>
 
-                                <p className="mt-1 font-bold text-[#1B3347]">
+                                <p className="mt-1 font-bold text-[#705570]">
                                     {petSelecionado.nome}
                                 </p>
 
-                                <p className="mt-1 text-sm text-gray-600">
+                                <p className="mt-1 text-sm text-[#514653]">
                                     {petSelecionado.raca || "Raça não informada"}
                                     {petSelecionado.idade != null
                                         ? ` · ${petSelecionado.idade} anos`
@@ -658,7 +662,7 @@ export default function Agendamentos() {
 
                                 <Link
                                     to={`/pets/${petSelecionado.id}`}
-                                    className="mt-2 inline-block text-sm font-semibold text-[#1B3347] underline"
+                                    className="mt-2 inline-block text-sm font-semibold text-[#1B3347] underline transition hover:text-[#705570]"
                                 >
                                     Consultar cadastro do pet
                                 </Link>
@@ -710,12 +714,12 @@ export default function Agendamentos() {
                         />
 
                         {servicoSelecionado && (
-                            <div className="rounded-xl border border-gray-100 bg-gray-50 p-4 sm:col-span-2">
-                                <p className="text-sm font-semibold text-gray-700">
+                            <div className="rounded-xl border border-[#E8DDE8] bg-[#FAF7FA] p-4 sm:col-span-2">
+                                <p className="text-sm font-semibold text-[#514653]">
                                     Forma de cobrança
                                 </p>
 
-                                <p className="mt-1 text-sm text-gray-600">
+                                <p className="mt-1 text-sm text-[#514653]">
                                     {servicoSelecionado.forma_cobranca}
                                     {" · "}
                                     {formatarMoeda(valorUnitario)}
@@ -726,7 +730,7 @@ export default function Agendamentos() {
                                             : " por serviço"}
                                 </p>
 
-                                <p className="mt-2 text-xs leading-5 text-gray-500">
+                                <p className="mt-2 text-xs leading-5 text-[#514653]">
                                     O período e o valor serão submetidos à
                                     análise da equipe. A estimativa não
                                     representa confirmação da reserva.
@@ -735,66 +739,60 @@ export default function Agendamentos() {
                         )}
                     </Secao>
 
-                    {ehHospedagem && (
-                        <Secao
-                            icone="🏡"
-                            titulo="Informações da hospedagem"
-                            descricao="Informe se esta será a primeira hospedagem do pet e se a adaptação já foi realizada."
-                        >
-                            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 p-4 sm:col-span-2">
-                                <input
-                                    type="checkbox"
-                                    name="primeira_hospedagem"
-                                    checked={formulario.primeira_hospedagem}
-                                    onChange={handleChange}
-                                    className="mt-1 h-4 w-4 accent-[#1B3347]"
-                                />
-
-                                <span>
-                                    <span className="block text-sm font-semibold text-gray-800">
-                                        Esta será a primeira hospedagem do pet
-                                    </span>
-
-                                    <span className="mt-1 block text-xs leading-5 text-gray-500">
-                                        A equipe poderá orientar sobre a
-                                        adaptação antes da estadia.
-                                    </span>
-                                </span>
-                            </label>
-
-                            {formulario.primeira_hospedagem && (
-                                <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 p-4 sm:col-span-2">
-                                    <input
-                                        type="checkbox"
-                                        name="adaptacao_realizada"
-                                        checked={formulario.adaptacao_realizada}
-                                        onChange={handleChange}
-                                        className="mt-1 h-4 w-4 accent-[#1B3347]"
-                                    />
-
-                                    <span>
-                                        <span className="block text-sm font-semibold text-gray-800">
-                                            A adaptação já foi realizada
-                                        </span>
-
-                                        <span className="mt-1 block text-xs leading-5 text-gray-500">
-                                            Marque somente se o período de
-                                            adaptação já tiver ocorrido.
-                                        </span>
-                                    </span>
-                                </label>
+                    {ehHospedagem && petSelecionado && (
+                        <>
+                            {verificandoAdaptacao && (
+                                <div className="rounded-xl border border-[#D6E8F5] bg-[#EFF6FB] p-4 text-sm text-[#4389BC]">
+                                    Verificando o histórico de adaptação de {petSelecionado.nome}...
+                                </div>
                             )}
 
-                            {formulario.primeira_hospedagem &&
-                                !formulario.adaptacao_realizada && (
-                                    <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-800 sm:col-span-2">
-                                        A primeira hospedagem exige combinar
-                                        previamente a adaptação com a equipe.
-                                        O envio da solicitação não substitui
-                                        esse procedimento.
+                            {!verificandoAdaptacao && !adaptacaoConcluidaEPaga && (
+                                <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5 sm:p-7">
+                                    <div className="flex items-start gap-3">
+                                        <div className="text-2xl">🏡</div>
+
+                                        <div>
+                                            <h2 className="font-bold text-amber-900">
+                                                Atenção: adaptação do pet
+                                            </h2>
+
+                                            <p className="mt-2 text-sm leading-6 text-amber-800">
+                                                Não encontramos uma adaptação concluída e paga
+                                                para este pet.
+                                            </p>
+
+                                            <p className="mt-2 text-sm leading-6 text-amber-800">
+                                                Antes da primeira hospedagem, será necessário
+                                                realizar a adaptação, que deve ser agendada e
+                                                paga separadamente. A equipe poderá orientar
+                                                você sobre esse procedimento.
+                                            </p>
+                                        </div>
                                     </div>
-                                )}
-                        </Secao>
+                                </section>
+                            )}
+
+                            {!verificandoAdaptacao && adaptacaoConcluidaEPaga && (
+                                <section className="rounded-2xl border border-green-200 bg-green-50 p-5 sm:p-6">
+                                    <div className="flex items-start gap-3">
+                                        <div className="text-2xl">✓</div>
+
+                                        <div>
+                                            <h2 className="font-bold text-green-900">
+                                                Adaptação realizada
+                                            </h2>
+
+                                            <p className="mt-2 text-sm leading-6 text-green-800">
+                                                Encontramos uma adaptação concluída e paga
+                                                para {petSelecionado.nome}. Não é necessário
+                                                repetir esse procedimento.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </section>
+                            )}
+                        </>
                     )}
 
                     <Secao
@@ -805,7 +803,7 @@ export default function Agendamentos() {
                         <div className="sm:col-span-2">
                             <label
                                 htmlFor="observacoes"
-                                className="mb-2 block text-sm font-semibold text-gray-700"
+                                className="mb-2 block text-sm font-semibold text-[#705570]"
                             >
                                 Observações do tutor
                             </label>
@@ -818,48 +816,48 @@ export default function Agendamentos() {
                                 rows={4}
                                 maxLength={2000}
                                 placeholder="Escreva aqui informações importantes para a equipe..."
-                                className="w-full resize-y rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-[#1B3347] focus:ring-4 focus:ring-[#1B3347]/10"
+                                className="w-full resize-y rounded-xl border border-[#E8DDE8] bg-white px-4 py-3 text-sm text-[#514653] outline-none transition placeholder:text-gray-400 focus:border-[#5CA2D5] focus:ring-2 focus:ring-[#5CA2D5]/20"
                             />
 
-                            <p className="mt-1 text-right text-xs text-gray-400">
+                            <p className="mt-1 text-right text-xs text-[#514653]">
                                 {formulario.observacoes.length}/2000 caracteres
                             </p>
                         </div>
                     </Secao>
 
                     {servicoSelecionado && quantidade > 0 && (
-                        <section className="rounded-2xl bg-white p-5 shadow-sm sm:p-7">
-                            <h2 className="text-lg font-bold text-gray-800">
+                        <section className="rounded-2xl border border-[#E8DDE8] bg-white p-5 shadow-sm sm:p-7">
+                            <h2 className="text-lg font-bold text-[#705570]">
                                 Resumo da solicitação
                             </h2>
 
                             <div className="mt-5 space-y-3 text-sm">
                                 <div className="flex justify-between gap-4">
-                                    <span className="text-gray-500">
+                                    <span className="text-[#514653]">
                                         Serviço
                                     </span>
 
-                                    <span className="text-right font-medium text-gray-800">
+                                    <span className="text-right font-medium text-[#514653]">
                                         {servicoSelecionado.nome}
                                     </span>
                                 </div>
 
                                 <div className="flex justify-between gap-4">
-                                    <span className="text-gray-500">
+                                    <span className="text-[#514653]">
                                         Pet
                                     </span>
 
-                                    <span className="font-medium text-gray-800">
+                                    <span className="font-medium text-[#514653]">
                                         {petSelecionado?.nome || "Não selecionado"}
                                     </span>
                                 </div>
 
                                 <div className="flex justify-between gap-4">
-                                    <span className="text-gray-500">
+                                    <span className="text-[#514653]">
                                         Quantidade calculada
                                     </span>
 
-                                    <span className="font-medium text-gray-800">
+                                    <span className="font-medium text-[#514653]">
                                         {quantidade}{" "}
                                         {servicoSelecionado.forma_cobranca === "diaria"
                                             ? quantidade === 1
@@ -876,30 +874,18 @@ export default function Agendamentos() {
                                 </div>
 
                                 <div className="flex justify-between gap-4">
-                                    <span className="text-gray-500">
+                                    <span className="text-[#514653]">
                                         Valor do serviço
                                     </span>
 
-                                    <span className="font-medium text-gray-800">
+                                    <span className="font-medium text-[#514653]">
                                         {formatarMoeda(valorServico)}
                                     </span>
                                 </div>
 
-                                {valorAdaptacao > 0 && (
-                                    <div className="flex justify-between gap-4">
-                                        <span className="text-gray-500">
-                                            Adaptação estimada
-                                        </span>
-
-                                        <span className="font-medium text-gray-800">
-                                            {formatarMoeda(valorAdaptacao)}
-                                        </span>
-                                    </div>
-                                )}
-
-                                <div className="border-t border-gray-100 pt-4">
+                                <div className="border-t border-[#E8DDE8] pt-4">
                                     <div className="flex items-center justify-between gap-4">
-                                        <span className="font-semibold text-gray-700">
+                                        <span className="font-semibold text-[#705570]">
                                             Total estimado
                                         </span>
 
@@ -913,7 +899,7 @@ export default function Agendamentos() {
                                     configuracoes.sinal_obrigatorio && (
                                         <div className="rounded-xl bg-[#1B3347]/5 p-4">
                                             <div className="flex justify-between gap-4">
-                                                <span className="text-sm text-gray-600">
+                                                <span className="text-sm text-[#514653]">
                                                     Sinal estimado (
                                                     {Number(
                                                         configuracoes.percentual_sinal
@@ -926,7 +912,7 @@ export default function Agendamentos() {
                                                 </span>
                                             </div>
 
-                                            <p className="mt-2 text-xs leading-5 text-gray-500">
+                                            <p className="mt-2 text-xs leading-5 text-[#514653]">
                                                 O sinal será tratado conforme
                                                 as regras da empresa após a
                                                 análise da solicitação. Nenhum
@@ -942,7 +928,7 @@ export default function Agendamentos() {
                     <div className="flex flex-col-reverse gap-3 pb-6 sm:flex-row sm:justify-end">
                         <Link
                             to="/"
-                            className="inline-flex items-center justify-center rounded-xl border border-gray-200 bg-white px-6 py-3 text-sm font-semibold text-gray-600 transition hover:bg-gray-50"
+                            className="inline-flex items-center justify-center rounded-xl border border-[#E8DDE8] bg-white px-6 py-3 text-sm font-semibold text-[#514653] transition hover:bg-[#F5F0F5]"
                         >
                             Cancelar
                         </Link>
@@ -954,7 +940,7 @@ export default function Agendamentos() {
                                 !servicos.length ||
                                 !pets.length
                             }
-                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1B3347] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#27465F] disabled:cursor-not-allowed disabled:opacity-60"
+                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#347fe0] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#3788c2] disabled:cursor-not-allowed disabled:opacity-60"
                         >
                             {salvando && (
                                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />

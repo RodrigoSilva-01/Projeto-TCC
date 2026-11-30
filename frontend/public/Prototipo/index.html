@@ -4,6 +4,8 @@
 <head>
     <meta charset="UTF-8">
 
+    <base href="/Prototipo/">
+
     <meta
         name="viewport"
         content="width=device-width, initial-scale=1.0"
@@ -17,6 +19,18 @@
     <title>Casa 104 | Cuidado para o seu Pet</title>
 
     <link rel="stylesheet" href="style.css">
+    <script>
+        (function () {
+            try {
+                const storedTheme = localStorage.getItem('casa104-theme');
+                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (storedTheme === 'dark' || (!storedTheme && prefersDark)) {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) { /* O site funciona mesmo sem armazenamento local. */ }
+        })();
+    </script>
+
 </head>
 
 
@@ -34,13 +48,7 @@
 
             <a href="#home" class="logo">
 
-                <span class="logo-icon">
-                    🐾
-                </span>
-
-                <span class="logo-text">
-                    Casa<span>104</span>
-                </span>
+                <img src="assets/logo-casa104.png" alt="Casa 104" class="brand-logo" width="110" height="74">
 
             </a>
 
@@ -77,37 +85,51 @@
                     Contato
                 </a>
 
-            </nav>
+                <!-- Ações de conta disponíveis no menu de telas pequenas -->
+                <div class="mobile-account-actions">
+                    <a href="/casapet104/login" class="btn btn-login">Login</a>
+                    <a href="/casapet104/cadastro" class="btn btn-primary btn-header">Criar Conta</a>
+                </div>
 
+            </nav>
 
             <!-- AÇÕES -->
 
             <div class="header-actions">
 
                 <a
-                    href="#"
-                    class="btn btn-login"
-                    data-demo
+                    href="/casapet104/login"
+                    class="btn btn-login" 
                 >
                     Login
                 </a>
 
                 <a
-                    href="#"
+                    href="/casapet104/cadastro"
                     class="btn btn-primary btn-header"
-                    data-demo
+                   
                 >
                     Criar Conta
                 </a>
 
+            
+                <!-- Alternar tema: à direita de Criar Conta -->
+                <button class="theme-toggle" id="themeToggle" type="button" aria-label="Ativar modo noturno" aria-pressed="false" title="Ativar modo noturno">
+                <svg class="theme-icon icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486A9 9 0 0 1 11.514 3.015a9 9 0 1 0 9.47 9.47Z"/></svg>
+                <svg class="theme-icon icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+            </button>
+
             </div>
 
 
-            <!-- MENU MOBILE -->
+
+
+                        <!-- MENU MOBILE -->
 
             <button
                 class="menu-button"
                 id="menuButton"
+                aria-controls="navigation"
                 type="button"
                 aria-label="Abrir menu"
                 aria-expanded="false"
@@ -202,7 +224,9 @@
 
                         <img
                             src="assets/hero.jpg"
-                            alt="Cachorro recebendo carinho"
+                            alt="Dois cachorros descansando juntos em um jardim"
+                            width="1254" height="1254"
+                            decoding="async"
                             class="hero-image"
                         >
 
@@ -613,7 +637,10 @@
 
                         <img
                             src="assets/sobre.jpg"
-                            alt="Pet recebendo cuidados"
+                            alt="Cachorro e gato em um ambiente acolhedor"
+                            loading="lazy"
+                            decoding="async"
+                            width="1536" height="1024"
                             class="about-image"
                         >
 
@@ -904,26 +931,13 @@
 
 
 
-                        <div class="socials">
-
-                            <a
-                                href="#"
-                                class="social"
-                                data-demo
-                                aria-label="Instagram"
-                            >
-                                ◎
+                        <div class="socials" aria-label="Redes sociais da Casa 104">
+                            <a href="https://www.instagram.com/casapet104/" class="social" target="_blank" rel="noopener noreferrer" aria-label="Instagram da Casa 104 (abre em nova aba)" title="Instagram Casa 104">
+                                <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.7" cy="6.4" r="1" fill="currentColor" stroke="none"/></svg>
                             </a>
-
-                            <a
-                                href="#"
-                                class="social"
-                                data-demo
-                                aria-label="Facebook"
-                            >
-                                f
+                            <a href="https://www.facebook.com/p/Casa-104-61576545070463/" class="social" target="_blank" rel="noopener noreferrer" aria-label="Facebook da Casa 104 (abre em nova aba)" title="Facebook Casa 104">
+                                <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M22 12.06C22 6.52 17.52 2 12 2S2 6.52 2 12.06c0 5.02 3.66 9.19 8.44 9.94v-7.03H7.9v-2.91h2.54V9.85c0-2.52 1.49-3.9 3.77-3.9 1.09 0 2.22.2 2.22.2v2.46h-1.25c-1.23 0-1.61.77-1.61 1.56v1.89h2.74l-.44 2.91h-2.3V22c4.78-.75 8.43-4.92 8.43-9.94Z"/></svg>
                             </a>
-
                         </div>
 
                     </div>
@@ -1060,100 +1074,17 @@
     <!-- =====================================================
          FOOTER
     ====================================================== -->
-
+    <!-- Rodapé compacto: os contatos e links principais já constam na página. -->
     <footer class="footer">
-
-        <div class="container footer-container">
-
-
-            <div class="footer-brand">
-
-                <a href="#home" class="logo">
-
-                    <span class="logo-icon">
-                        🐾
-                    </span>
-
-                    <span class="logo-text">
-                        Casa<span>104</span>
-                    </span>
-
-                </a>
-
-                <p>
-                    Cuidado, carinho e bem-estar
-                    para o seu melhor amigo.
-                </p>
-
-            </div>
-
-
-
-            <div class="footer-column">
-
-                <h3>
-                    Links
-                </h3>
-
-                <a href="#home">
-                    Home
-                </a>
-
-                <a href="#servicos">
-                    Serviços
-                </a>
-
-                <a href="#sobre">
-                    Sobre
-                </a>
-
-                <a href="#contato">
-                    Contato
-                </a>
-
-            </div>
-
-
-
-            <div class="footer-column">
-
-                <h3>
-                    Contato
-                </h3>
-
-                <span>
-                    Av. Principal da Casa, 104
-                </span>
-
-                <span>
-                    Centro, Barra Bonita
-                </span>
-
-                <span>
-                    (21) 98765-4321
-                </span>
-
-                <span>
-                    contato@casa104.com.br
-                </span>
-
-            </div>
-
-        </div>
-
-
         <div class="footer-bottom">
-
-            <div class="container">
-
-                <p>
-                    © 2026 Casa 104. Todos os direitos reservados.
-                </p>
-
+            <div class="container footer-signature">
+                <img src="assets/logo-casa104.png"
+                     alt="" aria-hidden="true"
+                     class="footer-signature-logo"
+                     width="40" height="27" loading="lazy">
+                <p>© 2026 Casa 104. Todos os direitos reservados.</p>
             </div>
-
         </div>
-
     </footer>
 
 
